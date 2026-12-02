@@ -12,8 +12,9 @@ import '../../providers/client_provider.dart';
 import '../../providers/prospects_provider.dart';
 import '../../providers/banks_provider.dart';
 import '../dashboard/dashboard_screen.dart';
-import '../client/new_client_screen.dart';
+import '../client/new_client_screen.dart'
 import '../client/client_details_screen.dart';
+import '../client/kanban_board.dart';
 import '../../models/client_model.dart';
 import '../client/all_distributions_screen.dart';
 import '../client/all_operations_screen.dart';
@@ -774,7 +775,20 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
         ));
       }
 
-      // Client Details (2)
+      // Kanban Board (2) - Visual Workflow Tracking
+      final bool showKanban = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);
+      if (showKanban) {
+        navItems.add(_NavItem(
+          label: 'لوحة كانبان (تتبع بصري)',
+          icon: Icons.view_kanban_rounded,
+          screen: KanbanBoardScreen(
+            onViewClient: selectClient,
+            onEditClient: openEditClientForm,
+          ),
+        ));
+      }
+
+      // Client Details (3)
       final bool showClientDetails = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);
       if (showClientDetails) {
         navItems.add(_NavItem(
@@ -963,10 +977,17 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                                       onTap: _goHome,
                                     ),
                                     _buildPillNavBtn(
-                                      icon: Icons.people_rounded,
+                                      icon: Icons.view_kanban_rounded,
+                                      label: "كانبان",
+                                      isActive: currentNavItem?.label == 'لوحة كانبان (تتبع بصري)',
+                                      activeColor: const Color(0xFF00E5FF),
+                                      onTap: () => navigateToLabel(navItems, 'لوحة كانبان (تتبع بصري)'),
+                                    ),
+                                    _buildPillNavBtn(
+                                      icon: Icons.person_rounded,
                                       label: "العملاء",
                                       isActive: currentNavItem?.label == 'تفاصيل وإدارة العملاء' || currentNavItem?.label == 'العملاء المحتملين',
-                                      activeColor: const Color(0xFF00E5FF),
+                                      activeColor: const Color(0xFF10B981),
                                       onTap: () => navigateToLabel(navItems, 'تفاصيل وإدارة العملاء'),
                                     ),
                                     _buildPillNavBtn(
