@@ -7,6 +7,8 @@ import '../../models/client_model.dart';
 import '../../models/tracking_models.dart';
 import '../../providers/client_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/employees_provider.dart';
+import '../../providers/theme_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import 'client_details_screen.dart';
 
@@ -111,7 +113,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDim,
+        color: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDimDim,
         border: Border(
           bottom: BorderSide(
             color: isModern ? Colors.white10 : TfcColors.outline.withValues(alpha: 0.2),
@@ -317,7 +319,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDim,
+        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDimDim,
         border: Border(
           bottom: BorderSide(
             color: isModern ? Colors.white10 : TfcColors.outline.withValues(alpha: 0.2),
@@ -357,7 +359,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
                           )
                         : null,
                     filled: true,
-                    fillColor: isModern ? const Color(0xFF0F172A) : TfcColors.surface,
+                    fillColor: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDim,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide(
@@ -551,7 +553,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
         labelText: label,
         labelStyle: TextStyle(fontSize: 10, color: isModern ? Colors.white54 : TfcColors.outline),
         filled: true,
-        fillColor: isModern ? const Color(0xFF0F172A) : TfcColors.surface,
+        fillColor: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDim,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: BorderSide(color: isModern ? Colors.white10 : TfcColors.outline.withValues(alpha: 0.3)),
@@ -674,7 +676,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDim,
+        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDimDim,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: overdueCount > 0
@@ -739,10 +741,10 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
                   Row(
                     children: [
                       if (overdueCount > 0)
-                        _buildColumnBadge('⚠$overdue متأخر', Colors.red),
+                        _buildColumnBadge('⚠$overdueCount متأخر', Colors.red),
                       if (dueSoonCount > 0) ...[
                         if (overdueCount > 0) const SizedBox(width: 4),
-                        _buildColumnBadge('⏳$dueSoon قريب', Colors.orange),
+                        _buildColumnBadge('⏳$dueSoonCount قريب', Colors.orange),
                       ],
                     ],
                   ),
@@ -897,7 +899,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF0F172A) : TfcColors.surface,
+        color: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDim,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: isOverdue

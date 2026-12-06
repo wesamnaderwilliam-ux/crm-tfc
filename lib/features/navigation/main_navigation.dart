@@ -14,6 +14,7 @@ import '../../providers/banks_provider.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../client/new_client_screen.dart';
 import '../client/client_details_screen.dart';
+import '../client/kanban_board.dart';
 import '../../models/client_model.dart';
 import '../client/all_distributions_screen.dart';
 import '../client/all_operations_screen.dart';
@@ -776,8 +777,19 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
 
       // Kanban Board (2) - Visual Workflow Tracking
       final bool showKanban = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);
-      // Kanban Board temporarily disabled until tracking models are finalized
-      // if (showKanban) { ... }
+      if (showKanban) {
+        navItems.add(_NavItem(
+          label: 'لوحة كانبان (تتبع بصري)',
+          icon: Icons.view_kanban_rounded,
+          screen: KanbanBoardScreen(
+            onViewClient: selectClient,
+            onEditClient: (clientId) {
+              final client = ref.read(clientProvider).clients.where((c) => c.id == clientId).firstOrNull;
+              if (client != null) openEditClientForm(client);
+            },
+          ),
+        ));
+      }
 
       // Client Details (3)
       final bool showClientDetails = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);
