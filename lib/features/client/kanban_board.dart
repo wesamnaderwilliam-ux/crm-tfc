@@ -113,7 +113,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDimDim,
+        color: isModern ? const Color(0xFF0F172A) : TfcColors.surfaceDim,
         border: Border(
           bottom: BorderSide(
             color: isModern ? Colors.white10 : TfcColors.outline.withValues(alpha: 0.2),
@@ -319,7 +319,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDimDim,
+        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDim,
         border: Border(
           bottom: BorderSide(
             color: isModern ? Colors.white10 : TfcColors.outline.withValues(alpha: 0.2),
@@ -676,7 +676,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDimDim,
+        color: isModern ? const Color(0xFF1E293B) : TfcColors.surfaceDim,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: overdueCount > 0

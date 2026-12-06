@@ -214,7 +214,7 @@ class TrackingService {
     // 4. تجاوز SLA للحالة الحالية
     final column = KanbanColumn.getByStatus(client.status);
     if (column != null && column.slaDays > 0) {
-      final daysInStatus = now.difference(client.updatedAt).inDays;
+      final daysInStatus = now.difference(client.createdAt).inDays;
       if (daysInStatus > column.slaDays) {
         alerts.add(SmartAlert(
           id: 'sla-${client.id}',
@@ -224,7 +224,7 @@ class TrackingService {
           message: 'العميل في "${column.title}" منذ $daysInStatus يوم (المهلة: ${column.slaDays} أيام)',
           clientId: client.id,
           clientName: client.fullName,
-          createdAt: client.updatedAt.add(Duration(days: column.slaDays)),
+          createdAt: client.createdAt.add(Duration(days: column.slaDays)),
           actionLabel: 'تحديث الحالة',
         ));
       } else if (daysInStatus >= column.slaDays - 1) {
