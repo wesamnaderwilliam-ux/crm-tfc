@@ -58,8 +58,8 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
 
     // فلترة العملاء حسب الصلاحيات (الموظف: عملاؤه فقط، المدير: عملاؤه وعملاء موظفيه، الأدمن: الكل)
     final visibleClients = ClientVisibilityHelper.filterClients(
-      allClients: clientState.clients,
-      currentUser: authState,
+      clients: clientState.clients,
+      authState: authState,
       allEmployees: employeesState.employees,
     );
 
