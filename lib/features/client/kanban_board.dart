@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:collection/collection.dart';
 import '../../core/theme.dart';
 import '../../core/services/tracking_service.dart';
+import '../../core/utils/client_visibility_helper.dart';
 import '../../models/client_model.dart';
 import '../../models/tracking_models.dart';
 import '../../providers/client_provider.dart';
@@ -49,20 +50,20 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
     final clientState = ref.watch(clientProvider);
-    final employeesState = ref.watch(
-        Provider((ref) => ref.watch(Provider((ref) => ref.watch(employeesProvider)))));
+    final employeesState = ref.watch(employeesProvider);
 
     if (clientState.isLoading) {
       return const Center(child: CircularProgressIndicator(color: TfcColors.primary));
     }
 
-    // فلترة العملاء حسب الصلاحيات
-    final visibleClients = ref.read(Provider((ref) =>
-        ref.read(Provider((ref) => ref.read(clientProvider.notifier)))));
-    // Note: We need to use ClientVisibilityHelper, but it needs allEmployees
-    // For simplicity, we'll use the already filtered clients from the provider
+    // فلترة العملاء حسب الصلاحيات (الموظف: عملاؤه فقط، المدير: عملاؤه وعملاء موظفيه، الأدمن: الكل)
+    final visibleClients = ClientVisibilityHelper.filterClients(
+      allClients: clientState.clients,
+      currentUser: authState,
+      allEmployees: employeesState.employees,
+    );
 
-    final kanbanCards = TrackingService.clientsToKanbanCards(clientState.clients);
+    final kanbanCards = TrackingService.clientsToKanbanCards(visibleClients);
     final filteredCards = TrackingService.searchKanbanCards(
       kanbanCards,
       query: _searchQuery.isNotEmpty ? _searchQuery : null,
@@ -78,10 +79,10 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
 
     final groupedCards = TrackingService.groupCardsByStatus(filteredCards);
     final stats = TrackingService.getKanbanStats(kanbanCards);
-    final alerts = TrackingService.generateAlerts(clientState.clients);
+    final alerts = TrackingService.generateAlerts(visibleClients);
     final unreadAlerts = alerts.where((a) => !a.isRead).toList();
 
-    final allReps = clientState.clients
+    final allReps = visibleClients
         .map((c) => c.representativeName ?? 'غير محدد')
         .toSet()
         .toList()
@@ -650,17 +651,33 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     List<KanbanCard> allFilteredCards,
     bool isModern,
   ) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: KanbanColumn.defaultColumns.map((column) {
-        final cards = groupedCards[column.status] ?? [];
-        final colStats = TrackingService.getKanbanStats(allFilteredCards).columnStats
-            .firstWhereOrNull((s) => s.column.status == column.status);
+    final allStats = TrackingService.getKanbanStats(allFilteredCards).columnStats;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 650;
+        final isTablet = constraints.maxWidth >= 650 && constraints.maxWidth < 1100;
+        final double colWidth = isMobile
+            ? (constraints.maxWidth * 0.84).clamp(260.0, 340.0)
+            : (isTablet ? 290.0 : 310.0);
 
-        return Expanded(
-          child: _buildKanbanColumn(column, cards, colStats, isModern),
+        return Scrollbar(
+          thumbVisibility: !isMobile,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            itemCount: KanbanColumn.defaultColumns.length,
+            itemBuilder: (context, index) {
+              final column = KanbanColumn.defaultColumns[index];
+              final cards = groupedCards[column.status] ?? [];
+              final colStats = allStats.firstWhereOrNull((s) => s.column.status == column.status);
+              return SizedBox(
+                width: colWidth,
+                child: _buildKanbanColumn(column, cards, colStats, isModern),
+              );
+            },
+          ),
         );
-      }).toList(),
+      },
     );
   }
 
