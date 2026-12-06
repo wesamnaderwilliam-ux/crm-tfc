@@ -777,16 +777,8 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
 
       // Kanban Board (2) - Visual Workflow Tracking
       final bool showKanban = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);
-      if (showKanban) {
-        navItems.add(_NavItem(
-          label: 'لوحة كانبان (تتبع بصري)',
-          icon: Icons.view_kanban_rounded,
-          screen: KanbanBoardScreen(
-            onViewClient: selectClient,
-            onEditClient: openEditClientForm,
-          ),
-        ));
-      }
+      // Kanban Board temporarily disabled until tracking models are finalized
+      // if (showKanban) { ... }
 
       // Client Details (3)
       final bool showClientDetails = isAdmin || (perms[EmployeePermissionKeys.viewClients] ?? true);

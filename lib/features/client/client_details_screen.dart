@@ -1292,10 +1292,12 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                         final text = noteCtrl.text.trim();
                         if (text.isEmpty) return;
                         Navigator.pop(ctx);
+                        final staffName = ref.read(authProvider).fullName;
                         await ref.read(clientProvider.notifier).addInteractionLog(
-                              clientId: client.id,
-                              actionType: 'تحديث يدوى',
-                              notes: text,
+                              client.id,
+                              'تحديث يدوى',
+                              text,
+                              staffName.isNotEmpty ? staffName : 'موظف',
                             );
                       },
                       style: ElevatedButton.styleFrom(backgroundColor: TfcColors.primary),
