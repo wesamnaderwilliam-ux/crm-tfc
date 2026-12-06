@@ -12,7 +12,7 @@ import '../../providers/client_provider.dart';
 import '../../providers/prospects_provider.dart';
 import '../../providers/banks_provider.dart';
 import '../dashboard/dashboard_screen.dart';
-import '../client/new_client_screen.dart'
+import '../client/new_client_screen.dart';
 import '../client/client_details_screen.dart';
 import '../client/kanban_board.dart';
 import '../../models/client_model.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:collection/collection.dart';
 import '../../models/client_model.dart';
-../../models/tracking_models.dart';
+import '../../models/tracking_models.dart';
 import '../../models/prospect_model.dart';
 import '../../providers/auth_provider.dart';
 
