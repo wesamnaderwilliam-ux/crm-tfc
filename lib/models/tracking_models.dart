@@ -77,7 +77,7 @@ class ClientTimelineEvent {
     String? clientName,
   }) {
     TimelineEventType eventType;
-    TimelineEventSection section;
+    TimelineSection section;
     bool hasAction = false;
     String? actionLabel;
 
@@ -475,7 +475,7 @@ class KanbanCard {
 
   factory KanbanCard.fromClientModel(ClientModel client) {
     final now = DateTime.now();
-    final statusChangedAt = client.updatedAt;
+    final statusChangedAt = client.createdAt;
     final daysInStatus = now.difference(statusChangedAt).inDays;
 
     return KanbanCard(
@@ -577,7 +577,7 @@ class SmartAlert {
     // SLA متجاوز
     final column = KanbanColumn.getByStatus(client.status);
     if (column != null && column.slaDays > 0) {
-      final daysInStatus = now.difference(client.updatedAt).inDays;
+      final daysInStatus = now.difference(client.createdAt).inDays;
       if (daysInStatus > column.slaDays) {
         alerts.add(SmartAlert(
           id: 'sla-${client.id}',
@@ -587,7 +587,7 @@ class SmartAlert {
           message: 'العميل في حالة "${column.title}" منذ $daysInStatus يوم (المهلة: ${column.slaDays} أيام)',
           clientId: client.id,
           clientName: client.fullName,
-          createdAt: client.updatedAt.add(Duration(days: column.slaDays)),
+          createdAt: client.createdAt.add(Duration(days: column.slaDays)),
           actionLabel: 'تحديث الحالة',
         ));
       } else if (daysInStatus >= column.slaDays - 1) {
