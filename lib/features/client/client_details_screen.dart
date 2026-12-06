@@ -5,6 +5,7 @@ import 'dart:convert';
 import '../../core/theme.dart';
 import '../../core/supabase_config.dart';
 import '../../models/client_model.dart';
+import '../../models/tracking_models.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/permissions_provider.dart';
 import '../../providers/client_provider.dart';
