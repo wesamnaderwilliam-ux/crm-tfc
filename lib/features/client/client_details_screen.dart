@@ -12,12 +12,9 @@ import '../../providers/employees_provider.dart';
 import 'distribution_widget.dart';
 import 'operations_widget.dart';
 import 'document_upload_helper.dart';
-import '../../core/utils/client_pdf_generator.dart';
-import 'package:printing/printing.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/utils/web_helper.dart';
 import '../../core/widgets/interactive_hover_card.dart';
-import '../../core/widgets/toggleable_filter_panel.dart';
 import '../../core/widgets/phone_action_widget.dart';
 import '../../core/utils/client_visibility_helper.dart';
 import '../../core/tfc_assets.dart';
@@ -124,7 +121,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
         });
       }
     } catch (e) {
-      debugPrint('Error loading saved client filters: ' + e.toString());
+      debugPrint('Error loading saved client filters: $e');
     }
   }
 
@@ -133,7 +130,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(key, value);
     } catch (e) {
-      debugPrint('Error saving filter: ' + e.toString());
+      debugPrint('Error saving filter: $e');
     }
   }
 
@@ -142,7 +139,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(key, value);
     } catch (e) {
-      debugPrint('Error saving bool filter: ' + e.toString());
+      debugPrint('Error saving bool filter: $e');
     }
   }
 
@@ -822,7 +819,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                                             Directionality(
                                               textDirection: TextDirection.rtl,
                                               child: DropdownButtonFormField<String>(
-                                                value: _selectedStatusFilter,
+                                                initialValue: _selectedStatusFilter,
                                                 dropdownColor: TfcColors.surfaceDim,
                                                 style: const TextStyle(color: Colors.white, fontSize: 13),
                                                 decoration: InputDecoration(
@@ -858,7 +855,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                                             Directionality(
                                               textDirection: TextDirection.rtl,
                                               child: DropdownButtonFormField<String>(
-                                                value: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
+                                                initialValue: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
                                                 dropdownColor: TfcColors.surfaceDim,
                                                 style: const TextStyle(color: Colors.white, fontSize: 13),
                                                 decoration: InputDecoration(
@@ -1167,7 +1164,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                     Directionality(
                       textDirection: TextDirection.rtl,
                       child: DropdownButtonFormField<String>(
-                        value: _selectedStatusFilter,
+                        initialValue: _selectedStatusFilter,
                         dropdownColor: TfcColors.surfaceDim,
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
@@ -1204,7 +1201,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                   Directionality(
                     textDirection: TextDirection.rtl,
                     child: DropdownButtonFormField<String>(
-                      value: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
+                      initialValue: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
                       dropdownColor: TfcColors.surfaceDim,
                       style: const TextStyle(color: Colors.white, fontSize: 13),
                       decoration: InputDecoration(
@@ -1268,6 +1265,50 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
         // Mobile Details Panel view
         return Scaffold(
           backgroundColor: Colors.transparent,
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () {
+              final noteCtrl = TextEditingController();
+              showDialog(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  backgroundColor: TfcColors.surfaceDim,
+                  title: const Text("إجراء سريع ⚡", textAlign: TextAlign.right, style: TextStyle(color: TfcColors.primary, fontWeight: FontWeight.bold)),
+                  content: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: TextField(
+                      controller: noteCtrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        hintText: "اكتب ملاحظة أو تحديث سريع...",
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("إلغاء")),
+                    ElevatedButton(
+                      onPressed: () async {
+                        final text = noteCtrl.text.trim();
+                        if (text.isEmpty) return;
+                        Navigator.pop(ctx);
+                        await ref.read(clientProvider.notifier).addInteractionLog(
+                              clientId: client.id,
+                              actionType: 'تحديث يدوى',
+                              notes: text,
+                            );
+                      },
+                      style: ElevatedButton.styleFrom(backgroundColor: TfcColors.primary),
+                      child: const Text("حفظ", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              );
+            },
+            backgroundColor: TfcColors.primary,
+            foregroundColor: Colors.black,
+            icon: const Icon(Icons.bolt_rounded),
+            label: const Text("إجراء سريع", style: TextStyle(fontWeight: FontWeight.bold)),
+          ),
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
@@ -1968,13 +2009,13 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              Row(
+              const Row(
                 mainAxisSize: MainAxisSize.min,
                 textDirection: TextDirection.rtl,
                 children: [
-                  const Icon(Icons.badge, color: TfcColors.primary, size: 20),
-                  const SizedBox(width: 8),
-                  const Text("المعلومات الأساسية والوظيفية",
+                  Icon(Icons.badge, color: TfcColors.primary, size: 20),
+                  SizedBox(width: 8),
+                  Text("المعلومات الأساسية والوظيفية",
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 ],
               ),
@@ -2304,12 +2345,12 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                     }).toList(),
                   );
                 } catch (e) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8.0),
                     child: Text(
                       "خطأ في عرض البيانات: \$e",
                       textDirection: TextDirection.rtl,
-                      style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+                      style: TextStyle(fontSize: 12, color: Colors.redAccent),
                     ),
                   );
                 }
@@ -4330,8 +4371,8 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             <td>${c.bankName}</td>
             <td>${c.type == 'card' ? 'بطاقة' : 'أبلكيشن'}</td>
             <td>${_formatLargeNumber(c.value)} ج.م</td>
-            <td>${c.highestValue > 0 ? _formatLargeNumber(c.highestValue) + ' ج.م' : '-'}</td>
-            <td>${c.installment > 0 ? _formatLargeNumber(c.installment) + ' ج.م' : '-'}</td>
+            <td>${c.highestValue > 0 ? '${_formatLargeNumber(c.highestValue)} ج.م' : '-'}</td>
+            <td>${c.installment > 0 ? '${_formatLargeNumber(c.installment)} ج.م' : '-'}</td>
             <td>${c.duration.isNotEmpty ? c.duration : '-'}</td>
             <td class="highlight-val">${_formatLargeNumber(c.fivePercentCalc)} ج.م</td>
           </tr>
@@ -8352,7 +8393,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 child: Directionality(
                   textDirection: TextDirection.rtl,
                   child: DropdownButtonFormField<String>(
-                    value: _selectedFollowUpStatusFilter,
+                    initialValue: _selectedFollowUpStatusFilter,
                     dropdownColor: TfcColors.surfaceDim,
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: InputDecoration(
@@ -8395,7 +8436,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 child: Directionality(
                   textDirection: TextDirection.rtl,
                   child: DropdownButtonFormField<String>(
-                    value: reps.contains(_selectedFollowUpRepFilter) ? _selectedFollowUpRepFilter : 'all',
+                    initialValue: reps.contains(_selectedFollowUpRepFilter) ? _selectedFollowUpRepFilter : 'all',
                     dropdownColor: TfcColors.surfaceDim,
                     style: const TextStyle(color: Colors.white, fontSize: 13),
                     decoration: InputDecoration(

@@ -28,7 +28,7 @@ class DashboardScreen extends ConsumerStatefulWidget {
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = "";
+  final String _searchQuery = "";
   String _selectedStatus = "all";
 
   @override
@@ -98,8 +98,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final isModern = themeMode.isModern;
 
     // Preserved existing widgets
-    final targetWidget = const _DashboardTargetPerformanceWidget();
-    final walletWidget = const _DashboardWalletWidget();
+    const targetWidget = _DashboardTargetPerformanceWidget();
+    const walletWidget = _DashboardWalletWidget();
     final statusBreakdownWidget = _DashboardStatusBreakdownWidget(
       visibleClients: visibleClients,
       onViewClient: widget.onViewClient,
@@ -2573,13 +2573,13 @@ class __DashboardStatusBreakdownWidgetState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             textDirection: TextDirection.rtl,
             children: [
-              Row(
+              const Row(
                 textDirection: TextDirection.rtl,
                 children: [
-                  const Icon(Icons.pie_chart_outline,
+                  Icon(Icons.pie_chart_outline,
                       color: TfcColors.primary, size: 22),
-                  const SizedBox(width: 8),
-                  const Text(
+                  SizedBox(width: 8),
+                  Text(
                     "توزيع حالات الطلبات الحالية",
                     style: TextStyle(
                       fontSize: 18,
@@ -2811,17 +2811,46 @@ class __DashboardStatusBreakdownWidgetState
                           const Divider(color: Colors.white10, height: 1),
                       itemBuilder: (ctx, index) {
                         final client = clients[index];
+                        final int daysInState = DateTime.now().difference(client.createdAt).inDays;
+                        final Color slaColor = daysInState <= 2
+                            ? const Color(0xFF10B981)
+                            : (daysInState <= 7 ? const Color(0xFFF59E0B) : const Color(0xFFEF4444));
                         return ListTile(
                           contentPadding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
-                          title: Text(
-                            client.fullName,
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: Colors.white,
-                            ),
+                          title: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: slaColor.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(color: slaColor.withValues(alpha: 0.5)),
+                                ),
+                                child: Text(
+                                  "$daysInState يوم",
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: slaColor,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  client.fullName,
+                                  textAlign: TextAlign.right,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                           subtitle: Text(
                             "الهاتف: ${client.phoneNumber} | المبلغ: ${client.requestedAmount.toStringAsFixed(0)} ج.م",
