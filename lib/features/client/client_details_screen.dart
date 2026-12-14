@@ -4072,7 +4072,11 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
         return log.actionType.contains('تحديث يدوى') ||
             log.actionType.contains('تحديث يدوي') ||
             log.notes.contains('تحديث يدوى') ||
-            log.notes.contains('تحديث يدوي');
+            log.notes.contains('تحديث يدوي') ||
+            log.actionType.contains('الدخل الافتراض') ||
+            log.actionType.contains('دخل افتراض') ||
+            log.notes.contains('الدخل الافتراض') ||
+            log.notes.contains('دخل افتراض');
       }
       return true;
     }).toList();
@@ -4101,9 +4105,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                _buildTabButton(0, "الكل", Icons.view_list_outlined),
-                const SizedBox(width: 8),
-                _buildTabButton(1, "تفاعلات الملف", Icons.description_outlined),
+                _buildTabButton(4, "تحديث يدوى", Icons.edit_note_outlined),
                 const SizedBox(width: 8),
                 _buildTabButton(2, "المتابعات", Icons.calendar_month_outlined),
                 if (showBankFollowUpTab) ...[
@@ -4111,7 +4113,9 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                   _buildTabButton(3, "مراسلات البنك", Icons.contact_mail_outlined),
                 ],
                 const SizedBox(width: 8),
-                _buildTabButton(4, "تحديث يدوى", Icons.edit_note_outlined),
+                _buildTabButton(1, "تفاعلات الملف", Icons.description_outlined),
+                const SizedBox(width: 8),
+                _buildTabButton(0, "الكل", Icons.view_list_outlined),
               ],
             ),
           ),
