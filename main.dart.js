@@ -153315,10 +153315,12 @@ s=A.I(m).i("a1<1>")
 r=A.C(new A.a1(m,new A.b3H(o),s),s.i("o.E"))
 s=B.w.n(0.05)
 q=t.p
-p=A.a([o.CG(0,"\u0627\u0644\u0643\u0644",B.am6),B.a_,o.CG(1,"\u062a\u0641\u0627\u0639\u0644\u0627\u062a \u0627\u0644\u0645\u0644\u0641",B.Gi),B.a_,o.CG(2,"\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0627\u062a",B.yg)],q)
+p=A.a([o.CG(4,"\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u0649",B.amR),B.a_,o.CG(2,"\u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0627\u062a",B.yg)],q)
 B.f.D(p,A.a([B.a_,o.CG(3,"\u0645\u0631\u0627\u0633\u0644\u0627\u062a \u0627\u0644\u0628\u0646\u0643",B.qj)],q))
 p.push(B.a_)
-p.push(o.CG(4,"\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u0649",B.amR))
+p.push(o.CG(1,"\u062a\u0641\u0627\u0639\u0644\u0627\u062a \u0627\u0644\u0645\u0644\u0641",B.Gi))
+p.push(B.a_)
+p.push(o.CG(0,"\u0627\u0644\u0643\u0644",B.am6))
 q=A.a([B.bAA,B.b0,A.cO(A.E(p,B.t,B.q,B.p,0,n,B.u),n,B.Z,n,n,!0,B.aj),B.bU],q)
 p=r.length
 if(p===0)q.push(B.bTT)
@@ -154823,17 +154825,17 @@ A.b3G.prototype={
 $2(a,b){return b.e.ca(0,a.e)},
 $S:349}
 A.b3H.prototype={
-$1(a){var s,r="\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u0649",q="\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u064a",p=this.a.y
-if(p===0)return!0
-if(p===1)return a.f==="file_interaction"
-if(p===2)return a.f==="follow_up"
-if(p===3)return a.f==="bank_follow_up"
-if(p===4){p=a.b
+$1(a){var s,r="\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u0649",q="\u062a\u062d\u062f\u064a\u062b \u064a\u062f\u0648\u064a",p="\u0627\u0644\u062f\u062e\u0644 \u0627\u0644\u0627\u0641\u062a\u0631\u0627\u0636",o="\u062f\u062e\u0644 \u0627\u0641\u062a\u0631\u0627\u0636",n=this.a.y
+if(n===0)return!0
+if(n===1)return a.f==="file_interaction"
+if(n===2)return a.f==="follow_up"
+if(n===3)return a.f==="bank_follow_up"
+if(n===4){n=a.b
 s=!0
-if(!B.i.p(p,r))if(!B.i.p(p,q)){p=a.c
-p=B.i.p(p,r)||B.i.p(p,q)}else p=s
-else p=s
-return p}return!0},
+if(!B.i.p(n,r))if(!B.i.p(n,q)){s=a.c
+n=B.i.p(s,r)||B.i.p(s,q)||B.i.p(n,p)||B.i.p(n,o)||B.i.p(s,p)||B.i.p(s,o)}else n=s
+else n=s
+return n}return!0},
 $S:92}
 A.b3I.prototype={
 $2(a,b){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=h.b,e=f[b],d=e.f
