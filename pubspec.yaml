@@ -27,6 +27,7 @@ dependencies:
   pdf: ^3.10.8
   printing: ^5.13.1
   share_plus: ^10.0.0
+  skeletonizer: ^3.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

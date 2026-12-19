@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../core/theme.dart';
 import '../../core/supabase_config.dart';
 import '../../providers/auth_provider.dart';
@@ -800,7 +801,36 @@ class _AllDistributionsScreenState extends ConsumerState<AllDistributionsScreen>
             // Distributions List/Table
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: TfcColors.primary))
+                  ? Skeletonizer(
+                      enabled: true,
+                      child: GridView.builder(
+                        padding: const EdgeInsets.all(8),
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 260,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 1.15,
+                        ),
+                        itemCount: 6,
+                        itemBuilder: (_, __) => Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: TfcColors.surfaceDim,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              CircleAvatar(radius: 22),
+                              SizedBox(height: 10),
+                              Text("اسم العميل التجريبي"),
+                              SizedBox(height: 6),
+                              Text("البنك الأهلي المصري"),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
                   : filtered.isEmpty
                       ? Center(
                           child: Text(

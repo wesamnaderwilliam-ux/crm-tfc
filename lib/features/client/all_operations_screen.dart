@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../core/theme.dart';
 import '../../core/supabase_config.dart';
 import '../../providers/auth_provider.dart';
@@ -455,7 +456,35 @@ class _AllOperationsScreenState extends ConsumerState<AllOperationsScreen> {
             // Operations List/Table
             Expanded(
               child: _isLoading
-                  ? const Center(child: CircularProgressIndicator(color: TfcColors.primary))
+                  ? Skeletonizer(
+                      enabled: true,
+                      child: GridView.count(
+                        crossAxisCount: 3,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        padding: const EdgeInsets.all(12),
+                        children: List.generate(
+                          3,
+                          (_) => Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: TfcColors.surfaceDim,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircleAvatar(radius: 24),
+                                SizedBox(height: 10),
+                                Text("حالة العملية"),
+                                SizedBox(height: 6),
+                                Text("00 عملية"),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    )
                   : filtered.isEmpty
                       ? Center(
                           child: Column(

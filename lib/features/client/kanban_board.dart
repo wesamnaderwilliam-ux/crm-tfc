@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:collection/collection.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../core/theme.dart';
 import '../../core/services/tracking_service.dart';
 import '../../core/utils/client_visibility_helper.dart';
@@ -53,7 +54,45 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     final employeesState = ref.watch(employeesProvider);
 
     if (clientState.isLoading) {
-      return const Center(child: CircularProgressIndicator(color: TfcColors.primary));
+      return Skeletonizer(
+        enabled: true,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.all(12),
+          itemCount: 4,
+          itemBuilder: (_, __) => Container(
+            width: 280,
+            margin: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: TfcColors.surfaceDim,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: List.generate(
+                3,
+                (_) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white10,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text("اسم العميل التجريبي"),
+                      SizedBox(height: 6),
+                      Text("500,000 ج.م"),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     // فلترة العملاء حسب الصلاحيات (الموظف: عملاؤه فقط، المدير: عملاؤه وعملاء موظفيه، الأدمن: الكل)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:collection/collection.dart';
 import '../client/operations_widget.dart';
 import '../../core/theme.dart';
@@ -44,8 +45,49 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final clientState = ref.watch(clientProvider);
 
     if (clientState.isLoading) {
-      return const Center(
-          child: CircularProgressIndicator(color: TfcColors.primary));
+      return Skeletonizer(
+        enabled: true,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Container(
+                height: 110,
+                decoration: BoxDecoration(
+                  color: TfcColors.surfaceDim,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: GridView.count(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 12,
+                  children: List.generate(
+                    4,
+                    (_) => Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: TfcColors.surfaceDim,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text("إجمالي الطلبات"),
+                          SizedBox(height: 8),
+                          Text("000,000"),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     final employeesState = ref.watch(employeesProvider);
