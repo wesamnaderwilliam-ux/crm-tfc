@@ -1070,8 +1070,10 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
               backgroundColor: Colors.transparent,
               elevation: 0,
               toolbarHeight: 50,
-              bottom: _buildClientNavbar(isCompact: false, hasClient: client != null),
-              leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: false),
+              bottom: client == null
+                  ? _buildClientNavbar(isCompact: false, hasClient: false)
+                  : null,
+              leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: client != null),
               leadingWidth: 64,
               title: Text(
                 client != null
@@ -1080,359 +1082,211 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               centerTitle: false,
-              actions: [
-                if (client != null) ...[
-                  IconButton(
-                    icon: const Icon(Icons.share, color: Colors.greenAccent),
-                    tooltip: "مشاركة ملف العميل PDF (واتساب / ماسنجر...)",
-                    onPressed: () => _printClientProfile(client),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.print, color: TfcColors.primary),
-                    tooltip: "طباعة ملف العميل PDF",
-                    onPressed: () => _printClientProfile(client),
-                  ),
-                  if (canEditClients && !isBankEmp)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: IconButton(
-                        icon: const Icon(Icons.edit, color: TfcColors.primary),
-                        tooltip: "تعديل بيانات العميل",
-                        onPressed: () =>
-                            _showEditClientDialog(context, client, authState.fullName),
-                      ),
-                    ),
-                  if (canDeleteClients)
-                    Padding(
-                      padding: const EdgeInsets.only(left: 16.0),
-                      child: IconButton(
-                        icon: const Icon(Icons.delete_forever, color: Colors.redAccent),
-                        tooltip: "حذف العميل نهائياً",
-                        onPressed: () => _confirmDeleteClient(context, client),
-                      ),
-                    ),
-                ]
-              ],
             ),
             body: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
               child: _selectedMainView == 1 && client == null
                   ? _buildFollowUpsView(visibleClients, reps)
-                  : Row(
-                      textDirection: TextDirection.rtl,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                  : Stack(
                       children: [
-                        // 1. Collapsible Sidebar on the right (Client List & Search)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeInOut,
-                          width: _sidebarCollapsed ? 42 : 320,
-                          child: _sidebarCollapsed
-                              // ── Collapsed strip ──────────────────────────────
-                              ? GlassCard(
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-                                  borderColor: Colors.white.withValues(alpha: 0.04),
-                                  fillColor: TfcColors.surfaceDim.withValues(alpha: 0.4),
-                                  child: Column(
-                                    children: [
-                                      Tooltip(
-                                        message: "إظهار قائمة العملاء",
-                                        child: InkWell(
-                                          borderRadius: BorderRadius.circular(8),
-                                          onTap: () => setState(() => _sidebarCollapsed = false),
-                                          child: const Padding(
-                                            padding: EdgeInsets.all(8),
-                                            child: Icon(Icons.chevron_left_rounded, color: TfcColors.primary, size: 22),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      RotatedBox(
-                                        quarterTurns: 3,
-                                        child: Text(
-                                          "دليل العملاء",
-                                          style: TextStyle(
-                                            color: TfcColors.primary.withValues(alpha: 0.7),
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                        // 1. Full Client List (replaces the old clients table)
+                        GlassCard(
+                          padding: const EdgeInsets.all(14),
+                          borderColor: Colors.white.withValues(alpha: 0.06),
+                          fillColor: TfcColors.surfaceDim.withValues(alpha: 0.45),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                textDirection: TextDirection.rtl,
+                                children: [
+                                  const Icon(Icons.people_alt, color: TfcColors.primary, size: 20),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    "دليل العملاء",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: TfcColors.primary,
+                                    ),
                                   ),
-                                )
-                              // ── Full Sidebar ──────────────────────────────────
-                              : GlassCard(
-                                  padding: const EdgeInsets.all(10),
-                                  borderColor: Colors.white.withValues(alpha: 0.04),
-                                  fillColor: TfcColors.surfaceDim.withValues(alpha: 0.4),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      Row(
-                                        textDirection: TextDirection.rtl,
-                                        children: [
-                                          const Icon(Icons.people_alt, color: TfcColors.primary, size: 20),
-                                          const SizedBox(width: 8),
-                                          const Text(
-                                            "دليل العملاء",
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                              color: TfcColors.primary,
-                                            ),
-                                          ),
-                                          const Spacer(),
-                                          // ── Collapse sidebar button ──
-                                          Tooltip(
-                                            message: "إخفاء القائمة الجانبية",
-                                            child: InkWell(
-                                              borderRadius: BorderRadius.circular(6),
-                                              onTap: () => setState(() => _sidebarCollapsed = true),
-                                              child: Padding(
-                                                padding: const EdgeInsets.all(4),
-                                                child: Icon(
-                                                  Icons.chevron_right_rounded,
-                                                  color: Colors.white.withValues(alpha: 0.4),
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-                                      if (ref.watch(themeProvider).isModern) ...[
-                                        SizedBox(
-                                          height: 38,
-                                          child: ListView(
-                                            scrollDirection: Axis.horizontal,
-                                            physics: const BouncingScrollPhysics(),
-                                            children: [
-                                              _buildModernFilterChip('all', '🌐 الكل', count: visibleClients.length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('pending', '⏳ قيد الانتظار',
-                                                  count: visibleClients.where((c) => c.status == 'pending').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('iscore_inquiry', '🔍 استعلام ايسكور',
-                                                  count: visibleClients.where((c) => c.status == 'iscore_inquiry').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('preparing_documents', '📄 تحضير الاوراق',
-                                                  count: visibleClients.where((c) => c.status == 'preparing_documents').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('under_review', '📝 قيد الدراسة',
-                                                  count: visibleClients.where((c) => c.status == 'under_review').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('at_bank', '🏛️ فى البنك',
-                                                  count: visibleClients.where((c) => c.status == 'at_bank').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('approved', '✅ مقبول',
-                                                  count: visibleClients.where((c) => c.status == 'approved').length),
-                                              const SizedBox(width: 6),
-                                              _buildModernFilterChip('rejected', '❌ مرفوض',
-                                                  count: visibleClients.where((c) => c.status == 'rejected').length),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                      ],
-                                      // ── Toggleable Filters ──
-                                      InkWell(
-                                        borderRadius: BorderRadius.circular(8),
-                                        onTap: () {
-                                          setState(() => _filtersCollapsed = !_filtersCollapsed);
-                                          _saveBoolFilter('client_details_filters_collapsed', _filtersCollapsed);
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-                                          child: Row(
-                                            textDirection: TextDirection.rtl,
-                                            children: [
-                                              const Icon(Icons.tune_rounded, color: TfcColors.primary, size: 16),
-                                              const SizedBox(width: 6),
-                                              const Text(
-                                                "خيارات الفلترة والتصفية",
-                                                style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              if (_selectedStatusFilter != 'all' || _selectedRepFilter != 'all')
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                                  decoration: BoxDecoration(
-                                                    color: TfcColors.primary.withValues(alpha: 0.2),
-                                                    borderRadius: BorderRadius.circular(6),
-                                                  ),
-                                                  child: const Text(
-                                                    "نشط",
-                                                    style: TextStyle(
-                                                      color: TfcColors.primary,
-                                                      fontSize: 10,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ),
-                                              const Spacer(),
-                                              AnimatedRotation(
-                                                turns: _filtersCollapsed ? 0 : 0.5,
-                                                duration: const Duration(milliseconds: 200),
-                                                child: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white38, size: 18),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-
-                                      AnimatedCrossFade(
-                                        firstChild: const SizedBox(width: double.infinity),
-                                        secondChild: Column(
-                                          children: [
-                                            const SizedBox(height: 6),
-                                            Directionality(
-                                              textDirection: TextDirection.rtl,
-                                              child: DropdownButtonFormField<String>(
-                                                initialValue: _selectedStatusFilter,
-                                                dropdownColor: TfcColors.surfaceDim,
-                                                style: const TextStyle(color: Colors.white, fontSize: 13),
-                                                decoration: InputDecoration(
-                                                  filled: true,
-                                                  fillColor: Colors.white.withValues(alpha: 0.03),
-                                                  contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                                                  border: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                                  ),
-                                                  enabledBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                                  ),
-                                                ),
-                                                items: _statusNames.entries.map((e) {
-                                                  return DropdownMenuItem(
-                                                    value: e.key,
-                                                    child: Text(e.value, textDirection: TextDirection.rtl),
-                                                  );
-                                                }).toList(),
-                                                onChanged: (val) {
-                                                  if (val != null) {
-                                                    setState(() {
-                                                      _selectedStatusFilter = val;
-                                                    });
-                                                    _saveFilter('client_details_status_filter', val);
-                                                  }
-                                                },
-                                              ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            if (_selectedStatusFilter != 'all' || _selectedRepFilter != 'all')
-                                              Align(
-                                                alignment: Alignment.centerRight,
-                                                child: TextButton.icon(
-                                                  onPressed: () {
-                                                    setState(() {
-                                                      _selectedStatusFilter = 'all';
-                                                      _selectedRepFilter = 'all';
-                                                    });
-                                                    _saveFilter('client_details_status_filter', 'all');
-                                                    _saveFilter('client_details_rep_filter', 'all');
-                                                  },
-                                                  icon: const Icon(Icons.refresh, size: 14, color: TfcColors.outline),
-                                                  label: const Text(
-                                                    "إعادة ضبط الفلاتر",
-                                                    style: TextStyle(color: TfcColors.outline, fontSize: 11),
-                                                  ),
-                                                  style: TextButton.styleFrom(
-                                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                    minimumSize: Size.zero,
-                                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                  ),
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                        crossFadeState: _filtersCollapsed
-                                            ? CrossFadeState.showFirst
-                                            : CrossFadeState.showSecond,
-                                        duration: const Duration(milliseconds: 200),
-                                      ),
-
-                                      // ── Client count ──
-                                      Row(
-                                        textDirection: TextDirection.rtl,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            "النتائج (${filteredClients.length})",
-                                            style: const TextStyle(
-                                              color: TfcColors.outline,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          if (_clientSearchQuery.isNotEmpty)
-                                            Text(
-                                              "من أصل ${visibleClients.length}",
-                                              style: const TextStyle(
-                                                color: Colors.white30,
-                                                fontSize: 11,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      const SizedBox(height: 8),
-
-                                      // ── Client List ──
-                                      Expanded(
-                                        child: filteredClients.isEmpty
-                                            ? const Center(
-                                                child: Text(
-                                                  "لا توجد نتائج مطابقة",
-                                                  style: TextStyle(
-                                                    color: TfcColors.outline,
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              )
-                                            : ListView.builder(
-                                                itemCount: filteredClients.length,
-                                                itemBuilder: (context, index) {
-                                                  final item = filteredClients[index];
-                                                  final isSelected = item.id == widget.clientId;
-                                                  return _buildClientListTile(item, isSelected);
-                                                },
-                                              ),
-                                      ),
-                                    ],
+                                  const Spacer(),
+                                  Text(
+                                    "النتائج (${filteredClients.length})",
+                                    style: const TextStyle(
+                                      color: TfcColors.outline,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
+                                  if (_clientSearchQuery.isNotEmpty) ...[
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      "من أصل ${visibleClients.length}",
+                                      style: const TextStyle(
+                                        color: Colors.white30,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              // ── Scrollable Status Filter Strip ──
+                              SizedBox(
+                                height: 38,
+                                child: ListView(
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const BouncingScrollPhysics(),
+                                  children: [
+                                    _buildModernFilterChip('all', '🌐 الكل', count: visibleClients.length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('pending', '⏳ قيد الانتظار',
+                                        count: visibleClients.where((c) => c.status == 'pending').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('iscore_inquiry', '🔍 استعلام ايسكور',
+                                        count: visibleClients.where((c) => c.status == 'iscore_inquiry').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('preparing_documents', '📄 تحضير الاوراق',
+                                        count: visibleClients.where((c) => c.status == 'preparing_documents').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('under_review', '📝 قيد الدراسة',
+                                        count: visibleClients.where((c) => c.status == 'under_review').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('at_bank', '🏛️ فى البنك',
+                                        count: visibleClients.where((c) => c.status == 'at_bank').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('approved', '✅ مقبول',
+                                        count: visibleClients.where((c) => c.status == 'approved').length),
+                                    const SizedBox(width: 6),
+                                    _buildModernFilterChip('rejected', '❌ مرفوض',
+                                        count: visibleClients.where((c) => c.status == 'rejected').length),
+                                  ],
                                 ),
+                              ),
+                              const SizedBox(height: 12),
+                              // ── Client Cards List ──
+                              Expanded(
+                                child: filteredClients.isEmpty
+                                    ? const Center(
+                                        child: Text(
+                                          "لا توجد نتائج مطابقة",
+                                          style: TextStyle(
+                                            color: TfcColors.outline,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      )
+                                    : GridView.builder(
+                                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                                          maxCrossAxisExtent: 420,
+                                          mainAxisExtent: 102,
+                                          crossAxisSpacing: 12,
+                                          mainAxisSpacing: 4,
+                                        ),
+                                        itemCount: filteredClients.length,
+                                        itemBuilder: (context, index) {
+                                          final item = filteredClients[index];
+                                          final isSelected = item.id == widget.clientId;
+                                          return _buildClientListTile(item, isSelected);
+                                        },
+                                      ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(width: 20),
 
-                        // 2. Details view on the left
-                        Expanded(
-                          child: client != null
-                              ? SingleChildScrollView(
-                                  child: _buildDetailsPanel(
-                                    client,
-                                    permissions,
-                                    authState,
-                                    effectivePerms,
-                                    canEditClients,
-                                    canDeleteClients,
-                                    canAddNote,
-                                    canApproveLoans,
-                                    showPhone,
-                                    showNationalId,
-                                    showSalary,
-                                    showCreditScore,
-                                    showLoans,
-                                    showCards,
-                                    showDocuments,
+                        // 2. Backdrop + Sliding Side Details Panel when a client is selected
+                        if (client != null) ...[
+                          Positioned.fill(
+                            child: GestureDetector(
+                              onTap: () => widget.onClientSelected?.call(""),
+                              child: Container(
+                                color: Colors.black.withValues(alpha: 0.45),
+                              ),
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 260),
+                              curve: Curves.easeOutCubic,
+                              width: (constraints.maxWidth * 0.72).clamp(520.0, 960.0),
+                              height: double.infinity,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0D1321).withValues(alpha: 0.96),
+                                borderRadius: const BorderRadius.only(
+                                  topRight: Radius.circular(22),
+                                  bottomRight: Radius.circular(22),
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.12),
+                                  width: 1,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.5),
+                                    blurRadius: 32,
+                                    offset: const Offset(6, 0),
                                   ),
-                                )
-                              : (_selectedMainView == 1
-                                  ? _buildFollowUpsView(visibleClients, reps)
-                                  : _buildClientsTable(filteredClients, showNationalId, showCreditScore)),
-                        ),
+                                ],
+                              ),
+                              child: Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                                    child: Row(
+                                      textDirection: TextDirection.rtl,
+                                      children: [
+                                        const Icon(Icons.person_outline, color: TfcColors.primary, size: 18),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            "ملف العميل: ${client.fullName}",
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                            ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          tooltip: "إغلاق الملف",
+                                          icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
+                                          onPressed: () => widget.onClientSelected?.call(""),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Divider(color: Colors.white12, height: 1),
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      padding: const EdgeInsets.all(14),
+                                      child: _buildDetailsPanel(
+                                        client,
+                                        permissions,
+                                        authState,
+                                        effectivePerms,
+                                        canEditClients,
+                                        canDeleteClients,
+                                        canAddNote,
+                                        canApproveLoans,
+                                        showPhone,
+                                        showNationalId,
+                                        showSalary,
+                                        showCreditScore,
+                                        showLoans,
+                                        showCards,
+                                        showDocuments,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
             ),
@@ -1465,77 +1319,39 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                   const SizedBox(height: 4),
-                  if (ref.watch(themeProvider).isModern) ...[
-                    // Modern Stage Filter Chips matching tfc_mobile_prototype.html
-                    SizedBox(
-                      height: 38,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        children: [
-                          _buildModernFilterChip('all', '🌐 الكل', count: visibleClients.length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('pending', '⏳ قيد الانتظار',
-                              count: visibleClients.where((c) => c.status == 'pending').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('iscore_inquiry', '🔍 استعلام ايسكور',
-                              count: visibleClients.where((c) => c.status == 'iscore_inquiry').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('preparing_documents', '📄 تحضير الاوراق',
-                              count: visibleClients.where((c) => c.status == 'preparing_documents').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('under_review', '📝 قيد الدراسة',
-                              count: visibleClients.where((c) => c.status == 'under_review').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('at_bank', '🏛️ فى البنك',
-                              count: visibleClients.where((c) => c.status == 'at_bank').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('approved', '✅ مقبول',
-                              count: visibleClients.where((c) => c.status == 'approved').length),
-                          const SizedBox(width: 6),
-                          _buildModernFilterChip('rejected', '❌ مرفوض',
-                              count: visibleClients.where((c) => c.status == 'rejected').length),
-                        ],
-                      ),
+                  // ── Scrollable Status Filter Strip (always shown) ──
+                  SizedBox(
+                    height: 38,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      children: [
+                        _buildModernFilterChip('all', '🌐 الكل', count: visibleClients.length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('pending', '⏳ قيد الانتظار',
+                            count: visibleClients.where((c) => c.status == 'pending').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('iscore_inquiry', '🔍 استعلام ايسكور',
+                            count: visibleClients.where((c) => c.status == 'iscore_inquiry').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('preparing_documents', '📄 تحضير الاوراق',
+                            count: visibleClients.where((c) => c.status == 'preparing_documents').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('under_review', '📝 قيد الدراسة',
+                            count: visibleClients.where((c) => c.status == 'under_review').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('at_bank', '🏛️ فى البنك',
+                            count: visibleClients.where((c) => c.status == 'at_bank').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('approved', '✅ مقبول',
+                            count: visibleClients.where((c) => c.status == 'approved').length),
+                        const SizedBox(width: 6),
+                        _buildModernFilterChip('rejected', '❌ مرفوض',
+                            count: visibleClients.where((c) => c.status == 'rejected').length),
+                      ],
                     ),
-                    const SizedBox(height: 10),
-                  ] else ...[
-                    Directionality(
-                      textDirection: TextDirection.rtl,
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedStatusFilter,
-                        dropdownColor: TfcColors.surfaceDim,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
-                        decoration: InputDecoration(
-                          prefixIcon: const Icon(Icons.filter_list, color: TfcColors.outline, size: 18),
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.03),
-                          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                          ),
-                        ),
-                        items: _statusNames.entries.map((e) {
-                          return DropdownMenuItem(
-                            value: e.key,
-                            child: Text(e.value, textDirection: TextDirection.rtl),
-                          );
-                        }).toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setState(() {
-                              _selectedStatusFilter = val;
-                            });
-                          }
-                        },
-                      ),
-                    ),
-                  ],
+                  ),
+                  const SizedBox(height: 10),
                   const SizedBox(height: 12),
                   Expanded(
                     child: filteredClients.isEmpty
@@ -1611,38 +1427,12 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
-            bottom: _buildClientNavbar(
-              isCompact: constraints.maxWidth < 650,
-              hasClient: true,
-            ),
             leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: true),
             leadingWidth: 64,
             title: Text(
               "ملف العميل: ${client.fullName}",
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.share, color: Colors.greenAccent),
-                tooltip: "مشاركة ملف العميل PDF (واتساب / ماسنجر...)",
-                onPressed: () => _printClientProfile(client),
-              ),
-              IconButton(
-                icon: const Icon(Icons.print, color: TfcColors.primary),
-                tooltip: "طباعة ملف العميل PDF",
-                onPressed: () => _printClientProfile(client),
-              ),
-              if (permissions.canEditClients && !isBankEmp)
-                IconButton(
-                  icon: const Icon(Icons.edit, color: TfcColors.primary),
-                  onPressed: () => _showEditClientDialog(context, client, authState.fullName),
-                ),
-              if (authState.role == 'admin')
-                IconButton(
-                  icon: const Icon(Icons.delete_forever, color: Colors.redAccent),
-                  onPressed: () => _confirmDeleteClient(context, client),
-                ),
-            ],
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -1666,6 +1456,41 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildFloatingCardAction({
+    required IconData icon,
+    required Color color,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: 0.18),
+              border: Border.all(color: color.withValues(alpha: 0.45), width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.35),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(icon, color: color, size: 16),
+          ),
+        ),
+      ),
     );
   }
 
@@ -1814,6 +1639,19 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                         ),
                     ],
                   ),
+                  const SizedBox(height: 3),
+                  Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      const Icon(Icons.calendar_today_rounded, size: 11, color: TfcColors.primary),
+                      const SizedBox(width: 4),
+                      Text(
+                        "تاريخ الطلب: ${item.createdAt.year}/${item.createdAt.month.toString().padLeft(2, '0')}/${item.createdAt.day.toString().padLeft(2, '0')}",
+                        style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 10.5),
+                        textDirection: TextDirection.rtl,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -1853,95 +1691,138 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
 
     return Column(
       children: [
-        if (isModern) ...[
-          // ─── MODERN HERO PROFILE CARD (Matching tfc_mobile_prototype.html) ───
-          Container(
-            margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF182236), Color(0xFF0E131D)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: const Color(0xFFD4AF37).withValues(alpha: 0.4),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.5),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
+        // ─── HERO PROFILE CARD (Name + iScore + Floating Action Buttons) ───
+        Stack(
+          children: [
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF162036), Color(0xFF0E1525)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-              ],
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: TfcColors.primary.withValues(alpha: 0.35),
+                  width: 1.1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              client.fullName,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                              ),
+                              textDirection: TextDirection.rtl,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              client.requestedAmount > 0
+                                  ? "طلب تمويل: ${client.requestedAmount.toStringAsFixed(0)} ج.م"
+                                  : "طلب تمويل جديد",
+                              style: const TextStyle(
+                                color: TfcColors.primary,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textDirection: TextDirection.rtl,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: creditScoreColor.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: creditScoreColor.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Text(
+                          "الآي سكور: ${client.creditScore}",
+                          style: TextStyle(
+                            color: creditScoreColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "${(client.jobTitle?.isNotEmpty ?? false) ? client.jobTitle! : 'وظيفة غير محددة'} • ${(client.companyName?.isNotEmpty ?? false) ? client.companyName! : client.governorate} • ${client.salaryTransferMethod == 'bank_transfer' ? 'تحويل بنكي' : 'كاش'}",
+                    style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
+                    textDirection: TextDirection.rtl,
+                  ),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  textDirection: TextDirection.rtl,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            client.fullName,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                            ),
-                            textDirection: TextDirection.rtl,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            client.requestedAmount > 0
-                                ? "طلب تمويل: ${client.requestedAmount.toStringAsFixed(0)} ج.م"
-                                : "طلب تمويل جديد",
-                            style: const TextStyle(
-                              color: Color(0xFFD4AF37),
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textDirection: TextDirection.rtl,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981).withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Text(
-                        "الآي سكور: ${client.creditScore}",
-                        style: const TextStyle(
-                          color: Color(0xFF10B981),
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+            // Floating action buttons: Share, Print, Edit, Delete
+            Positioned(
+              top: 8,
+              left: 10,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildFloatingCardAction(
+                    icon: Icons.share_rounded,
+                    color: const Color(0xFF10B981),
+                    tooltip: "مشاركة ملف العميل PDF",
+                    onTap: () => _printClientProfile(client),
+                  ),
+                  const SizedBox(width: 6),
+                  _buildFloatingCardAction(
+                    icon: Icons.print_rounded,
+                    color: TfcColors.primary,
+                    tooltip: "طباعة ملف العميل PDF",
+                    onTap: () => _printClientProfile(client),
+                  ),
+                  if (canEditClients && !isBankEmp) ...[
+                    const SizedBox(width: 6),
+                    _buildFloatingCardAction(
+                      icon: Icons.edit_rounded,
+                      color: const Color(0xFF38BDF8),
+                      tooltip: "تعديل بيانات العميل",
+                      onTap: () => _showEditClientDialog(context, client, authState.fullName),
                     ),
                   ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  "${(client.jobTitle?.isNotEmpty ?? false) ? client.jobTitle! : 'وظيفة غير محددة'} • ${(client.companyName?.isNotEmpty ?? false) ? client.companyName! : client.governorate} • ${client.salaryTransferMethod == 'bank_transfer' ? 'تحويل بنكي' : 'كاش'}",
-                  style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12),
-                  textDirection: TextDirection.rtl,
-                ),
-              ],
+                  if (canDeleteClients) ...[
+                    const SizedBox(width: 6),
+                    _buildFloatingCardAction(
+                      icon: Icons.delete_forever_rounded,
+                      color: const Color(0xFFF43F5E),
+                      tooltip: "حذف العميل نهائياً",
+                      onTap: () => _confirmDeleteClient(context, client),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
         _buildCollapsibleSection(
           key: 'personal',
           title: 'البيانات الشخصية والمالية للعميل',
