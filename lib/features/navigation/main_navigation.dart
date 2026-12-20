@@ -229,21 +229,25 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
   }
 
   void selectClient(String id) {
+    final newClientId = id.isEmpty ? null : id;
     setState(() {
-      _selectedClientId = id.isEmpty ? null : id;
+      _selectedClientId = newClientId;
       _showNewClientForm = false;
       _clientToEdit = null;
       _aiClientId = null;
+      _pushHistory(_selectedIndex, clientId: newClientId);
     });
     _syncStateToStorageAndUrl();
   }
 
   void selectAiClient(String id) {
+    final newAiId = id.isEmpty ? null : id;
     setState(() {
       _selectedClientId = null;
-      _aiClientId = id.isEmpty ? null : id;
+      _aiClientId = newAiId;
       _showNewClientForm = false;
       _clientToEdit = null;
+      _pushHistory(_selectedIndex, aiClientId: newAiId);
     });
     _syncStateToStorageAndUrl();
   }
@@ -254,6 +258,7 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
       _clientToEdit = null;
       _selectedClientId = null;
       _aiClientId = null;
+      _pushHistory(_selectedIndex, showNew: true);
     });
     _syncStateToStorageAndUrl();
   }
@@ -264,6 +269,7 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
       _clientToEdit = client;
       _selectedClientId = null;
       _aiClientId = null;
+      _pushHistory(_selectedIndex, showNew: true);
     });
     _syncStateToStorageAndUrl();
   }
@@ -298,11 +304,11 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
         _selectedClientId = prev.clientId;
         _aiClientId = prev.aiClientId;
         _showNewClientForm = prev.showNewClientForm;
+        _clientToEdit = null;
       });
       _syncStateToStorageAndUrl();
-    } else {
-      // If stack is at root, go to dashboard / home
-      navigateToTab(0);
+    } else if (_selectedIndex != 0 || _selectedClientId != null || _showNewClientForm || _aiClientId != null) {
+      _goHome();
     }
   }
 
@@ -613,12 +619,12 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
 
               Expanded(
                 child: GridView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 0.92,
+                    crossAxisSpacing: 8,
+                    mainAxisSpacing: 8,
+                    childAspectRatio: 1.15,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
@@ -634,15 +640,15 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                       backgroundColor: isSelected
                           ? const Color(0xFF14B8A6).withValues(alpha: 0.16)
                           : Colors.white.withValues(alpha: 0.045),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                      borderRadius: BorderRadius.circular(18),
+                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                      borderRadius: BorderRadius.circular(14),
                       child: Container(
                         decoration: isSelected
                             ? BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: const Color(0xFF14B8A6).withValues(alpha: 0.65),
-                                  width: 1.2,
+                                  width: 1.1,
                                 ),
                               )
                             : null,
@@ -650,9 +656,9 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(7),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(11),
                                 color: isSelected
                                     ? const Color(0xFF14B8A6).withValues(alpha: 0.22)
                                     : Colors.white.withValues(alpha: 0.06),
@@ -660,10 +666,10 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                               child: Icon(
                                 item.icon,
                                 color: isSelected ? const Color(0xFF14B8A6) : const Color(0xFFCBD5E1),
-                                size: 24,
+                                size: 20,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 5),
                             Text(
                               item.label,
                               textAlign: TextAlign.center,
@@ -672,8 +678,8 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                               style: TextStyle(
                                 color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                                fontSize: 11.5,
-                                height: 1.2,
+                                fontSize: 10.5,
+                                height: 1.15,
                               ),
                             ),
                           ],
@@ -810,7 +816,6 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                   },
                 )
               : ClientDetailsScreen(
-                  key: ValueKey(_selectedClientId ?? 'none'),
                   clientId: _selectedClientId,
                   onBack: _goBack,
                   onClientSelected: selectClient,

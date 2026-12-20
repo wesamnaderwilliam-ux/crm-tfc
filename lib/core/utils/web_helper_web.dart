@@ -28,7 +28,10 @@ void setUrlHash(String hash) {
   try {
     final current = getUrlHash();
     if (current != hash) {
-      html.window.location.hash = hash.isEmpty ? '' : '#$hash';
+      final newHash = hash.isEmpty ? '' : '#$hash';
+      // Use replaceState so programmatic tab/client changes do NOT trigger
+      // popstate/hashchange or break Back navigation on phones and tablets.
+      html.window.history.replaceState(null, '', newHash.isEmpty ? html.window.location.pathname : newHash);
     }
   } catch (_) {}
 }

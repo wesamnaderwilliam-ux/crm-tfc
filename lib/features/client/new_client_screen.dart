@@ -869,6 +869,11 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
         phoneNumber: newClient.phoneNumber,
         secondaryPhoneNumber: newClient.secondaryPhoneNumber,
         nationalId: newClient.nationalId,
+        status: newClient.nationalId.trim().isNotEmpty &&
+                (widget.clientToEdit!.status == 'pending' ||
+                    widget.clientToEdit!.status.isEmpty)
+            ? 'iscore_inquiry'
+            : widget.clientToEdit!.status,
         birthDate: newClient.birthDate,
         employmentType: newClient.employmentType,
         companyName: newClient.companyName,
@@ -924,11 +929,16 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
         if (_isEditMode) {
           widget.onComplete();
         } else {
-          // Find the newly created client or use nationalId/phone to locate
+          // Find the newly created client and open its profile automatically
           final clients = ref.read(clientProvider).clients;
           final created = clients.firstWhereOrNull((c) =>
-              (newClient.nationalId.isNotEmpty && c.nationalId == newClient.nationalId) ||
-              (c.phoneNumber == newClient.phoneNumber));
+                  newClient.nationalId.trim().isNotEmpty &&
+                  c.nationalId.trim() == newClient.nationalId.trim()) ??
+              clients.lastWhereOrNull((c) =>
+                  c.phoneNumber.trim() == newClient.phoneNumber.trim() &&
+                  c.fullName.trim() == newClient.fullName.trim()) ??
+              clients.lastWhereOrNull((c) =>
+                  c.phoneNumber.trim() == newClient.phoneNumber.trim());
           final targetId = created?.id ?? '';
           if (targetId.isNotEmpty && widget.onClientCreated != null) {
             widget.onClientCreated!(targetId);

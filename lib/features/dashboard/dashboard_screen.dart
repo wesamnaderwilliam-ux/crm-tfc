@@ -262,46 +262,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // ─── MODERN 4 QUICK ACTION ICONS (المحفظة، التارجت، المتابعات، الحالات) ───
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.03),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildModernQuickActionIcon(
-                        label: "المحفظة",
-                        icon: Icons.account_balance_wallet_outlined,
-                        color: const Color(0xFFD4AF37),
-                        onTap: () => _openDashboardModal(context, "المحفظة والعمولات الشخصية", walletWidget),
-                      ),
-                      _buildModernQuickActionIcon(
-                        label: "التارجت",
-                        icon: Icons.track_changes_rounded,
-                        color: const Color(0xFF00E5FF),
-                        onTap: () => _openDashboardModal(context, "متابعة أداء التارجت", targetWidget),
-                      ),
-                      _buildModernQuickActionIcon(
-                        label: "المتابعات",
-                        icon: Icons.calendar_month_outlined,
-                        color: const Color(0xFF10B981),
-                        onTap: () => _openFollowUpsModal(context, visibleClients),
-                      ),
-                      _buildModernQuickActionIcon(
-                        label: "توزيع الحالات",
-                        icon: Icons.pie_chart_outline_rounded,
-                        color: const Color(0xFFA855F7),
-                        onTap: () => _openDashboardModal(context, "توزيع حالات الطلبات", statusBreakdownWidget),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
               ] else ...[
                 // CLASSIC KPI GRID
                 LayoutBuilder(
@@ -347,7 +307,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
               ],
             ] else ...[
               // Locked Analytics placeholder
@@ -365,21 +325,49 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
             ],
 
-            if (!isModern || !isMobile) ...[
-              // Target Performance Widget - visible for ALL employees
-              targetWidget,
-              const SizedBox(height: 12),
-
-              // Wallet Widget - Shows personal commission details
-              walletWidget,
-              const SizedBox(height: 12),
-
-              // 2. Comprehensive Status Breakdown Widget (توزيع حالات الطلبات)
-              statusBreakdownWidget,
-              const SizedBox(height: 24),
+            // Quick Action Buttons Bar (المحفظة، التارجت، المتابعات، توزيع الحالات)
+            if (permissions.canViewAnalytics) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.04),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildModernQuickActionIcon(
+                      label: "المحفظة",
+                      icon: Icons.account_balance_wallet_outlined,
+                      color: const Color(0xFFD4AF37),
+                      onTap: () => _openDashboardModal(context, "المحفظة والعمولات الشخصية", walletWidget),
+                    ),
+                    _buildModernQuickActionIcon(
+                      label: "التارجت",
+                      icon: Icons.track_changes_rounded,
+                      color: const Color(0xFF00E5FF),
+                      onTap: () => _openDashboardModal(context, "متابعة أداء التارجت", targetWidget),
+                    ),
+                    _buildModernQuickActionIcon(
+                      label: "المتابعات",
+                      icon: Icons.calendar_month_outlined,
+                      color: const Color(0xFF10B981),
+                      onTap: () => _openFollowUpsModal(context, visibleClients),
+                    ),
+                    _buildModernQuickActionIcon(
+                      label: "توزيع الحالات",
+                      icon: Icons.pie_chart_outline_rounded,
+                      color: const Color(0xFFA855F7),
+                      onTap: () => _openDashboardModal(context, "توزيع حالات الطلبات", statusBreakdownWidget),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
             ],
 
             // 3. Follow-ups Table (جدول المتابعات)

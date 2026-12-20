@@ -8298,6 +8298,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
         setState(() {
           _selectedStatusFilter = stageKey;
         });
+        _saveFilter('client_details_status_filter', stageKey);
       },
       borderRadius: BorderRadius.circular(20),
       child: AnimatedContainer(
