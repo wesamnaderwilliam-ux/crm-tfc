@@ -83,6 +83,360 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
   bool _isRequestingPhone = false;
   List<Map<String, dynamic>> _pendingPhoneRequests = []; // For Admin / Manager
 
+  PreferredSizeWidget _buildClientNavbar({
+    required bool isCompact,
+    required bool hasClient,
+  }) {
+    final activeController = _selectedMainView == 1
+        ? _followUpSearchController
+        : _clientSearchController;
+    final activeQuery = _selectedMainView == 1
+        ? _followUpSearchQuery
+        : _clientSearchQuery;
+    final currentSectionLabel =
+        _selectedMainView == 1 ? "قسم المتابعات" : "دليل العملاء";
+
+    return PreferredSize(
+      preferredSize: Size.fromHeight(isCompact ? 56 : 58),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: isCompact ? 10 : 16,
+          vertical: 6,
+        ),
+        child: Container(
+          height: isCompact ? 44 : 46,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xFF11192C).withValues(alpha: 0.72),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.10),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.22),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              // 1. طلب جديد
+              if (widget.onOpenNewClientForm != null) ...[
+                InkWell(
+                  onTap: widget.onOpenNewClientForm,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    height: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 14),
+                    decoration: BoxDecoration(
+                      color: TfcColors.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.add_rounded, color: TfcColors.onPrimary, size: 17),
+                        const SizedBox(width: 4),
+                        Text(
+                          "طلب جديد",
+                          style: TextStyle(
+                            color: TfcColors.onPrimary,
+                            fontSize: isCompact ? 11.5 : 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
+
+              // 2. القسم (قائمة منسدلة: دليل العملاء / قسم المتابعات)
+              PopupMenuButton<int>(
+                tooltip: "اختيار القسم",
+                color: const Color(0xFF162036),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(color: Colors.white.withValues(alpha: 0.10)),
+                ),
+                offset: const Offset(0, 42),
+                onSelected: (val) {
+                  setState(() {
+                    _selectedMainView = val;
+                    if (isCompact && hasClient) {
+                      widget.onClientSelected?.call("");
+                    } else if (!isCompact && val == 1 && hasClient) {
+                      widget.onClientSelected?.call("");
+                    }
+                  });
+                },
+                itemBuilder: (ctx) => [
+                  PopupMenuItem<int>(
+                    value: 0,
+                    child: Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Icon(
+                          Icons.people_alt_rounded,
+                          size: 18,
+                          color: _selectedMainView == 0 ? TfcColors.primary : Colors.white70,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "دليل العملاء",
+                          style: TextStyle(
+                            color: _selectedMainView == 0 ? TfcColors.primary : Colors.white,
+                            fontWeight: _selectedMainView == 0 ? FontWeight.bold : FontWeight.w500,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem<int>(
+                    value: 1,
+                    child: Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 18,
+                          color: _selectedMainView == 1 ? TfcColors.primary : Colors.white70,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "قسم المتابعات",
+                          style: TextStyle(
+                            color: _selectedMainView == 1 ? TfcColors.primary : Colors.white,
+                            fontWeight: _selectedMainView == 1 ? FontWeight.bold : FontWeight.w500,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                child: Container(
+                  height: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: isCompact ? 10 : 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.10),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _selectedMainView == 1
+                            ? Icons.schedule_rounded
+                            : Icons.people_alt_rounded,
+                        size: 15,
+                        color: TfcColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        isCompact ? "القسم" : "القسم: $currentSectionLabel",
+                        style: TextStyle(
+                          color: TfcColors.onSurface,
+                          fontSize: isCompact ? 11.5 : 12.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 3),
+                      const Icon(Icons.keyboard_arrow_down_rounded, size: 17, color: Colors.white70),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              // 3. بحث (حقل مباشر على التابلت/الويب، وزر سريع يفتح حوار بحث على الموبايل)
+              if (!isCompact)
+                Expanded(
+                  child: Container(
+                    height: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                    ),
+                    child: TextField(
+                      controller: activeController,
+                      textDirection: TextDirection.rtl,
+                      style: const TextStyle(color: Colors.white, fontSize: 12.5),
+                      onChanged: (val) {
+                        setState(() {
+                          if (_selectedMainView == 1) {
+                            _followUpSearchQuery = val;
+                          } else {
+                            _clientSearchQuery = val;
+                          }
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: _selectedMainView == 1
+                            ? "بحث في المتابعات..."
+                            : "بحث عن عميل (الاسم / الهاتف / الرقم القومي)...",
+                        hintStyle: const TextStyle(color: Colors.white38, fontSize: 11.5),
+                        prefixIcon: const Icon(Icons.search_rounded, size: 17, color: TfcColors.primary),
+                        suffixIcon: activeQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.close_rounded, size: 15, color: Colors.white60),
+                                padding: EdgeInsets.zero,
+                                onPressed: () {
+                                  activeController.clear();
+                                  setState(() {
+                                    if (_selectedMainView == 1) {
+                                      _followUpSearchQuery = "";
+                                    } else {
+                                      _clientSearchQuery = "";
+                                    }
+                                  });
+                                },
+                              )
+                            : null,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _showNavbarSearchDialog(hasClient: hasClient),
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      height: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: activeQuery.isNotEmpty
+                            ? TfcColors.primary.withValues(alpha: 0.16)
+                            : Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: activeQuery.isNotEmpty
+                              ? TfcColors.primary.withValues(alpha: 0.5)
+                              : Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.search_rounded, size: 16, color: TfcColors.primary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              activeQuery.isNotEmpty ? activeQuery : "بحث",
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: activeQuery.isNotEmpty ? Colors.white : Colors.white70,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showNavbarSearchDialog({required bool hasClient}) {
+    final activeController = _selectedMainView == 1
+        ? _followUpSearchController
+        : _clientSearchController;
+    final tempCtrl = TextEditingController(text: activeController.text);
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF11192C),
+        title: Text(
+          _selectedMainView == 1 ? "بحث في المتابعات" : "بحث في دليل العملاء",
+          textAlign: TextAlign.right,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: TfcColors.primary),
+        ),
+        content: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TextField(
+            controller: tempCtrl,
+            autofocus: true,
+            decoration: const InputDecoration(
+              hintText: "اكتب الاسم أو رقم الهاتف...",
+              prefixIcon: Icon(Icons.search_rounded, color: TfcColors.primary),
+            ),
+            onSubmitted: (val) {
+              activeController.text = val;
+              setState(() {
+                if (_selectedMainView == 1) {
+                  _followUpSearchQuery = val;
+                } else {
+                  _clientSearchQuery = val;
+                }
+                if (hasClient) {
+                  widget.onClientSelected?.call("");
+                }
+              });
+              Navigator.pop(ctx);
+            },
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              activeController.clear();
+              setState(() {
+                if (_selectedMainView == 1) {
+                  _followUpSearchQuery = "";
+                } else {
+                  _clientSearchQuery = "";
+                }
+              });
+              Navigator.pop(ctx);
+            },
+            child: const Text("مسح"),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final val = tempCtrl.text.trim();
+              activeController.text = val;
+              setState(() {
+                if (_selectedMainView == 1) {
+                  _followUpSearchQuery = val;
+                } else {
+                  _clientSearchQuery = val;
+                }
+                if (hasClient) {
+                  widget.onClientSelected?.call("");
+                }
+              });
+              Navigator.pop(ctx);
+            },
+            child: const Text("بحث"),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -504,6 +858,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
               backgroundColor: Colors.transparent,
               elevation: 0,
               toolbarHeight: 44,
+              bottom: _buildClientNavbar(isCompact: false, hasClient: client != null),
               leading: IconButton(
                 icon: const Icon(Icons.arrow_back, color: TfcColors.primary, size: 20),
                 onPressed: widget.onBack,
@@ -1023,26 +1378,9 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 onPressed: widget.onBack,
               ),
               title: const Text("تفاصيل وإدارة العملاء", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              bottom: PreferredSize(
-                preferredSize: const Size.fromHeight(36),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.04),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(child: _buildMainTabChip(0, "دليل العملاء", Icons.people_alt_rounded)),
-                        const SizedBox(width: 6),
-                        Expanded(child: _buildMainTabChip(1, "قسم المتابعات", Icons.schedule_rounded)),
-                      ],
-                    ),
-                  ),
-                ),
+              bottom: _buildClientNavbar(
+                isCompact: constraints.maxWidth < 650,
+                hasClient: false,
               ),
               actions: [
                 if (widget.onOpenNewClientForm != null)
@@ -1315,6 +1653,10 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
           appBar: AppBar(
             backgroundColor: Colors.transparent,
             elevation: 0,
+            bottom: _buildClientNavbar(
+              isCompact: constraints.maxWidth < 650,
+              hasClient: true,
+            ),
             leading: IconButton(
               icon: const Icon(Icons.arrow_back, color: TfcColors.primary),
               onPressed: () {
