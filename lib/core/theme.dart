@@ -5,25 +5,29 @@ import 'package:google_fonts/google_fonts.dart';
 import '../providers/theme_provider.dart';
 
 class TfcColors {
-  static const Color background = Color(0xFF030406); // Darker base background
-  static const Color surfaceDim = Color(0xFF0C0E12); // Deep premium navy-dark surface
-  static const Color surfaceContainer = Color(0xFF13171E); 
-  static const Color surfaceContainerHigh = Color(0xFF1B202A);
-  
-  static const Color primary = Color(0xFF00F5D4); // Electric Cyan
-  static const Color onPrimary = Color(0xFF00382F);
-  static const Color primaryContainer = Color(0xFFD7FFF3);
-  
-  static const Color secondary = Color(0xFFFFB1C2); // Soft Magenta
-  static const Color onSecondary = Color(0xFF66002B);
-  
-  static const Color onSurface = Color(0xFFE2E2E8);
-  static const Color onSurfaceVariant = Color(0xFF8E9BA5); // Cooler grey tint
-  static const Color outline = Color(0xFF4A5568); // Slate grey outline
-  
-  static const Color error = Color(0xFFFFB4AB);
-  static const Color success = Color(0xFF00F5D4);
-  static const Color warning = Color(0xFFFFB1C2);
+  static const Color background = Color(0xFF0D1321); // Midnight Aurora deep navy
+  static const Color surfaceDim = Color(0xFF11192C); // Glass dark surface
+  static const Color surfaceContainer = Color(0xFF162036);
+  static const Color surfaceContainerHigh = Color(0xFF1E2A45);
+
+  static const Color primary = Color(0xFF14B8A6); // Calm Fintech Teal
+  static const Color onPrimary = Color(0xFF042F2E);
+  static const Color primaryContainer = Color(0xFFCCFBF1);
+
+  static const Color secondary = Color(0xFF38BDF8); // Soft Aurora Sky
+  static const Color onSecondary = Color(0xFF082F49);
+
+  static const Color onSurface = Color(0xFFF1F5F9);
+  static const Color onSurfaceVariant = Color(0xFF94A3B8);
+  static const Color outline = Color(0xFF334155);
+
+  static const Color error = Color(0xFFF43F5E);
+  static const Color success = Color(0xFF10B981);
+  static const Color warning = Color(0xFFF59E0B);
+
+  static const Color glassFill = Color(0x0DFFFFFF); // ~5% white
+  static const Color glassFillStrong = Color(0x16FFFFFF); // ~8.5% white
+  static const Color glassBorder = Color(0x1AFFFFFF); // ~10% white
 }
 
 class TfcTheme {
@@ -42,7 +46,43 @@ class TfcTheme {
       error: TfcColors.error,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: Color(0xFF0C0E12),
+      backgroundColor: const Color(0xFF11192C),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: TfcColors.glassBorder, width: 1),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: TfcColors.primary,
+        foregroundColor: TfcColors.onPrimary,
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: TfcColors.onSurface,
+        backgroundColor: TfcColors.glassFill,
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        side: const BorderSide(color: TfcColors.glassBorder, width: 1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: TfcColors.primary,
+        minimumSize: const Size(0, 40),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -91,43 +131,70 @@ class TfcTheme {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: const Color(0xFF13171E),
+      fillColor: TfcColors.glassFill,
       isDense: true,
-      hintStyle: const TextStyle(color: Colors.white24, fontSize: 11),
-      labelStyle: const TextStyle(color: TfcColors.onSurfaceVariant, fontSize: 11),
-      floatingLabelStyle: const TextStyle(color: TfcColors.primary, fontSize: 11),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+      labelStyle: const TextStyle(color: TfcColors.onSurfaceVariant, fontSize: 12),
+      floatingLabelStyle: const TextStyle(color: TfcColors.primary, fontSize: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFF1C222E), width: 1),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: TfcColors.glassBorder, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFF1C222E), width: 1),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: TfcColors.glassBorder, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: TfcColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: TfcColors.primary, width: 1.4),
       ),
     ),
   );
 
-  // Modern Theme (ثيم مودرن الفاخر)
+  // Modern Theme (Midnight Aurora Liquid Glass)
   static final ThemeData modernTheme = ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: Colors.transparent,
-    primaryColor: const Color(0xFF00E5FF),
+    primaryColor: TfcColors.primary,
     colorScheme: const ColorScheme.dark(
-      primary: Color(0xFF00E5FF), // Modern Cyan
-      onPrimary: Color(0xFF00272D),
-      secondary: Color(0xFFD4AF37), // Metallic Gold
-      onSecondary: Color(0xFF2E2200),
-      surface: Color(0xFF0F172A),
-      onSurface: Color(0xFFF8FAFC),
-      error: Color(0xFFEF4444),
+      primary: TfcColors.primary,
+      onPrimary: TfcColors.onPrimary,
+      secondary: TfcColors.secondary,
+      onSecondary: TfcColors.onSecondary,
+      surface: TfcColors.surfaceDim,
+      onSurface: TfcColors.onSurface,
+      error: TfcColors.error,
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: Color(0xFF0F172A),
+    dialogTheme: DialogThemeData(
+      backgroundColor: const Color(0xFF11192C),
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: TfcColors.glassBorder, width: 1),
+      ),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: TfcColors.primary,
+        foregroundColor: TfcColors.onPrimary,
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: TfcColors.onSurface,
+        backgroundColor: TfcColors.glassFill,
+        minimumSize: const Size(0, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        side: const BorderSide(color: TfcColors.glassBorder, width: 1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      ),
     ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
@@ -213,117 +280,73 @@ class TfcGlassBackground extends ConsumerWidget {
     final screenW = MediaQuery.sizeOf(context).width;
     final screenH = MediaQuery.sizeOf(context).height;
 
-    // ─── MODERN BACKGROUND (matches HTML prototype --bg-base: #06080e) ───
-    if (isModern) {
-      return Container(
-        decoration: const BoxDecoration(color: Color(0xFF06080E)),
-        child: Stack(
-          children: [
-            // Gold radial glow — top right (like prototype)
-            Positioned(
-              top: -screenH * 0.15,
-              right: -screenW * 0.1,
-              child: Container(
-                width: screenW * 0.7,
-                height: screenH * 0.45,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFFD4AF37).withValues(alpha: 0.07),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Cyan radial glow — bottom left (like prototype)
-            Positioned(
-              bottom: -screenH * 0.15,
-              left: -screenW * 0.1,
-              child: Container(
-                width: screenW * 0.7,
-                height: screenH * 0.45,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFF00E5FF).withValues(alpha: 0.05),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Subtle center glow
-            Positioned(
-              top: screenH * 0.3,
-              left: screenW * 0.2,
-              child: Container(
-                width: screenW * 0.6,
-                height: screenH * 0.4,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      const Color(0xFFD4AF37).withValues(alpha: 0.03),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Central Watermark Logo
-            Center(
-              child: IgnorePointer(
-                child: Opacity(
-                  opacity: 0.05,
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: screenW > 800 ? screenW * 0.45 : screenW * 0.75,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(child: child),
-          ],
-        ),
-      );
-    }
-
-    // ─── CLASSIC BACKGROUND ───
+    // ─── MIDNIGHT AURORA LIQUID GLASS BACKGROUND ───
     return Container(
       decoration: const BoxDecoration(color: TfcColors.background),
       child: Stack(
         children: [
-          // Radial Top Glow
+          // Soft Aurora Teal glow — top center
           Positioned(
-            top: -150,
-            left: screenW * 0.25,
+            top: -screenH * 0.22,
+            left: screenW * 0.1,
+            right: screenW * 0.1,
             child: Container(
-              width: 600,
-              height: 400,
+              height: screenH * 0.55,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    TfcColors.primary.withValues(alpha: 0.04),
+                    TfcColors.primary.withValues(alpha: isModern ? 0.18 : 0.15),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
           ),
-          // Clear Central Watermark Logo
+          // Subtle Sky glow — top left
+          Positioned(
+            top: screenH * 0.05,
+            left: -screenW * 0.15,
+            child: Container(
+              width: screenW * 0.65,
+              height: screenH * 0.45,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    TfcColors.secondary.withValues(alpha: 0.10),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Soft deep glow — bottom right
+          Positioned(
+            bottom: -screenH * 0.18,
+            right: -screenW * 0.12,
+            child: Container(
+              width: screenW * 0.65,
+              height: screenH * 0.45,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    TfcColors.primary.withValues(alpha: 0.08),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Subtle Central Watermark Logo
           Center(
             child: IgnorePointer(
               child: Opacity(
-                opacity: 0.12,
+                opacity: 0.045,
                 child: Image.asset(
                   'assets/images/logo.png',
-                  width: screenW > 800 ? screenW * 0.50 : screenW * 0.85,
+                  width: screenW > 800 ? screenW * 0.42 : screenW * 0.72,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                 ),
@@ -412,10 +435,10 @@ class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.blur = 0,
-    this.borderRadius = 12,
-    this.borderColor = const Color(0xFF1E2633), // Subtle solid border color
-    this.fillColor = const Color(0xFF0F1217), // Deep dark surface matching design
+    this.blur = 14,
+    this.borderRadius = 18,
+    this.borderColor = TfcColors.glassBorder,
+    this.fillColor = TfcColors.glassFill,
     this.shadow,
     this.padding,
     this.width,
@@ -425,7 +448,7 @@ class GlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget content = Padding(
-      padding: padding ?? const EdgeInsets.all(24),
+      padding: padding ?? const EdgeInsets.all(20),
       child: child,
     );
 
@@ -441,9 +464,9 @@ class GlassCard extends StatelessWidget {
         ),
         boxShadow: shadow ?? [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
+            color: Colors.black.withValues(alpha: 0.28),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -476,18 +499,23 @@ class GlassSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      decoration: const BoxDecoration(
-        color: Color(0xFF06080A), // Extremely deep flat dark sidebar matching theme
-        border: Border(
-          right: BorderSide(
-            color: Color(0xFF14181F),
-            width: 1,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          width: width,
+          decoration: const BoxDecoration(
+            color: Color(0x990D1321),
+            border: Border(
+              right: BorderSide(
+                color: TfcColors.glassBorder,
+                width: 1,
+              ),
+            ),
           ),
+          child: child,
         ),
       ),
-      child: child,
     );
   }
 }
@@ -503,17 +531,22 @@ class GlassBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF06080A),
-        border: Border(
-          top: BorderSide(
-            color: Color(0xFF14181F),
-            width: 1,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xAA0D1321),
+            border: Border(
+              top: BorderSide(
+                color: TfcColors.glassBorder,
+                width: 1,
+              ),
+            ),
           ),
+          child: child,
         ),
       ),
-      child: child,
     );
   }
 }
@@ -533,21 +566,26 @@ class GlassAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF06080A),
-        border: Border(
-          bottom: BorderSide(
-            color: Color(0xFF14181F),
-            width: 1,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0x880D1321),
+            border: Border(
+              bottom: BorderSide(
+                color: TfcColors.glassBorder,
+                width: 1,
+              ),
+            ),
+          ),
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: title,
+            actions: actions,
           ),
         ),
-      ),
-      child: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: title,
-        actions: actions,
       ),
     );
   }

@@ -41,69 +41,69 @@ class _ToggleableFilterPanelState extends State<ToggleableFilterPanel> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E1E38).withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(10),
+        color: Colors.white.withValues(alpha: 0.045),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _isExpanded
-              ? const Color(0xFF6C5CE7).withValues(alpha: 0.8)
-              : Colors.white.withValues(alpha: 0.08),
-          width: _isExpanded ? 1.2 : 1.0,
+              ? const Color(0xFF14B8A6).withValues(alpha: 0.55)
+              : Colors.white.withValues(alpha: 0.10),
+          width: 1.0,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Trigger Button (Compact Height)
+          // Header Trigger Button (Comfortable 44px touch target)
           InkWell(
             onTap: _togglePanel,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               child: Row(
                 textDirection: TextDirection.rtl,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(5),
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6C5CE7).withValues(alpha: 0.2),
-                      shape: BoxShape.circle,
+                      color: const Color(0xFF14B8A6).withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: const Icon(
                       Icons.tune_rounded,
-                      color: Color(0xFFA29BFE),
-                      size: 15,
+                      color: Color(0xFF14B8A6),
+                      size: 16,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Text(
                     widget.title,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: Color(0xFFF1F5F9),
                       fontSize: 13,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   if (widget.activeFilterCount > 0) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00CEC9),
-                        borderRadius: BorderRadius.circular(10),
+                        color: const Color(0xFF14B8A6),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         "${widget.activeFilterCount} نشط",
                         style: const TextStyle(
-                          color: Colors.black,
+                          color: Color(0xFF042F2E),
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                         ),
@@ -142,16 +142,19 @@ class _ToggleableFilterPanelState extends State<ToggleableFilterPanel> {
                     children: [
                       ElevatedButton.icon(
                         onPressed: _handleApply,
-                        icon: const Icon(Icons.check_circle_rounded, size: 14, color: Colors.white),
+                        icon: const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF042F2E)),
                         label: const Text(
                           "تطبيق التصفية",
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 12),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF042F2E), fontSize: 13),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6C5CE7),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          backgroundColor: const Color(0xFF14B8A6),
+                          foregroundColor: const Color(0xFF042F2E),
+                          elevation: 0,
+                          minimumSize: const Size(0, 40),
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),

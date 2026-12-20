@@ -29,8 +29,8 @@ class _InteractiveHoverCardState extends State<InteractiveHoverCard> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveBorderRadius = widget.borderRadius ?? BorderRadius.circular(16);
-    final themeGlow = widget.glowColor ?? const Color(0xFF6C5CE7);
+    final effectiveBorderRadius = widget.borderRadius ?? BorderRadius.circular(18);
+    final themeGlow = widget.glowColor ?? const Color(0xFF14B8A6);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -38,37 +38,40 @@ class _InteractiveHoverCardState extends State<InteractiveHoverCard> {
       cursor: widget.onTap != null ? SystemMouseCursors.click : SystemMouseCursors.basic,
       child: GestureDetector(
         onTap: widget.onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+        child: AnimatedScale(
+          scale: _isHovered ? 1.01 : 1.0,
+          duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
-          margin: widget.margin,
-          padding: widget.padding,
-          transform: _isHovered ? (Matrix4.identity()..translate(0.0, -4.0, 0.0)) : Matrix4.identity(),
-          decoration: BoxDecoration(
-            color: widget.backgroundColor ?? const Color(0xFF1E1E38).withValues(alpha: 0.75),
-            borderRadius: effectiveBorderRadius,
-            border: Border.all(
-              color: _isHovered ? themeGlow.withValues(alpha: 0.8) : Colors.white.withValues(alpha: 0.12),
-              width: _isHovered ? 1.8 : 1.0,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            margin: widget.margin,
+            padding: widget.padding,
+            decoration: BoxDecoration(
+              color: widget.backgroundColor ?? Colors.white.withValues(alpha: _isHovered ? 0.08 : 0.05),
+              borderRadius: effectiveBorderRadius,
+              border: Border.all(
+                color: _isHovered ? themeGlow.withValues(alpha: 0.55) : Colors.white.withValues(alpha: 0.10),
+                width: 1.0,
+              ),
+              boxShadow: _isHovered
+                  ? [
+                      BoxShadow(
+                        color: themeGlow.withValues(alpha: 0.16),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.22),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
             ),
-            boxShadow: _isHovered
-                ? [
-                    BoxShadow(
-                      color: themeGlow.withValues(alpha: 0.35),
-                      blurRadius: 18,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+            child: widget.child,
           ),
-          child: widget.child,
         ),
       ),
     );

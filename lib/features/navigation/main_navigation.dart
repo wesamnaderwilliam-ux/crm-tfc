@@ -630,18 +630,18 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                         Navigator.pop(ctx);
                         navigateToTab(index);
                       },
-                      glowColor: isSelected ? const Color(0xFF00CEC9) : const Color(0xFF6C5CE7),
+                      glowColor: const Color(0xFF14B8A6),
                       backgroundColor: isSelected
-                          ? const Color(0xFF6C5CE7).withValues(alpha: 0.35)
-                          : const Color(0xFF1E1E38).withValues(alpha: 0.7),
+                          ? const Color(0xFF14B8A6).withValues(alpha: 0.16)
+                          : Colors.white.withValues(alpha: 0.045),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(18),
                       child: Container(
                         decoration: isSelected
                             ? BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0xFF00CEC9).withValues(alpha: 0.7),
+                                  color: const Color(0xFF14B8A6).withValues(alpha: 0.65),
                                   width: 1.2,
                                 ),
                               )
@@ -652,15 +652,15 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                                borderRadius: BorderRadius.circular(14),
                                 color: isSelected
-                                    ? const Color(0xFF00CEC9).withValues(alpha: 0.2)
+                                    ? const Color(0xFF14B8A6).withValues(alpha: 0.22)
                                     : Colors.white.withValues(alpha: 0.06),
                               ),
                               child: Icon(
                                 item.icon,
-                                color: isSelected ? const Color(0xFF00CEC9) : Colors.white70,
-                                size: 26,
+                                color: isSelected ? const Color(0xFF14B8A6) : const Color(0xFFCBD5E1),
+                                size: 24,
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -670,8 +670,8 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: isSelected ? Colors.white : Colors.white70,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                                color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
+                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                                 fontSize: 11.5,
                                 height: 1.2,
                               ),
