@@ -83,6 +83,218 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
   bool _isRequestingPhone = false;
   List<Map<String, dynamic>> _pendingPhoneRequests = []; // For Admin / Manager
 
+  Widget _buildHeaderMenuButton({
+    required List<String> reps,
+    required bool isMobileClientDetail,
+  }) {
+    final activeRep = _selectedMainView == 1 ? _selectedFollowUpRepFilter : _selectedRepFilter;
+    return PopupMenuButton<String>(
+      tooltip: "القائمة",
+      color: const Color(0xFF162036),
+      elevation: 12,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+      ),
+      offset: const Offset(0, 44),
+      onSelected: (val) {
+        if (val == 'back') {
+          if (isMobileClientDetail) {
+            widget.onClientSelected?.call("");
+          } else {
+            widget.onBack();
+          }
+        } else if (val == 'home') {
+          widget.onBack();
+        } else if (val == 'rep') {
+          _showRepFilterOverlay(reps);
+        }
+      },
+      itemBuilder: (ctx) => [
+        const PopupMenuItem<String>(
+          value: 'back',
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(Icons.arrow_forward_rounded, color: TfcColors.primary, size: 18),
+              SizedBox(width: 10),
+              Text("رجوع", style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        const PopupMenuItem<String>(
+          value: 'home',
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              Icon(Icons.home_rounded, color: TfcColors.secondary, size: 18),
+              SizedBox(width: 10),
+              Text("الرئيسية", style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(height: 8),
+        PopupMenuItem<String>(
+          value: 'rep',
+          child: Row(
+            textDirection: TextDirection.rtl,
+            children: [
+              const Icon(Icons.person_search_rounded, color: TfcColors.primary, size: 18),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  activeRep == 'all' ? "اختيار المندوب" : "المندوب: $activeRep",
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: activeRep != 'all'
+                ? TfcColors.primary.withValues(alpha: 0.6)
+                : Colors.white.withValues(alpha: 0.12),
+          ),
+        ),
+        child: const Icon(Icons.menu_rounded, color: TfcColors.primary, size: 20),
+      ),
+    );
+  }
+
+  void _showRepFilterOverlay(List<String> reps) {
+    final activeRep = _selectedMainView == 1 ? _selectedFollowUpRepFilter : _selectedRepFilter;
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: "اختيار المندوب",
+      barrierColor: Colors.black.withValues(alpha: 0.5),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (ctx, anim1, anim2) {
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SafeArea(
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(maxWidth: 420, maxHeight: 420),
+                margin: const EdgeInsets.fromLTRB(16, 60, 16, 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF11192C),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.4),
+                      blurRadius: 28,
+                      offset: const Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Row(
+                      textDirection: TextDirection.rtl,
+                      children: [
+                        Icon(Icons.person_search_rounded, color: TfcColors.primary, size: 20),
+                        SizedBox(width: 8),
+                        Text(
+                          "تصفية حسب المندوب",
+                          style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    const Divider(color: Colors.white12, height: 1),
+                    const SizedBox(height: 6),
+                    Flexible(
+                      child: ListView(
+                        shrinkWrap: true,
+                        children: [
+                          _buildRepOptionTile(ctx, 'all', 'كل المناديب', activeRep == 'all'),
+                          ...reps.map((name) => _buildRepOptionTile(ctx, name, name, activeRep == name)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      transitionBuilder: (ctx, anim, secondaryAnim, child) {
+        final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutCubic);
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(begin: const Offset(0, -0.08), end: Offset.zero).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildRepOptionTile(BuildContext ctx, String value, String label, bool isSelected) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        setState(() {
+          _selectedRepFilter = value;
+          _selectedFollowUpRepFilter = value;
+        });
+        _saveFilter('client_details_rep_filter', value);
+        _saveFilter('client_details_followup_rep_filter', value);
+        Navigator.pop(ctx);
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          color: isSelected ? TfcColors.primary.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? TfcColors.primary.withValues(alpha: 0.55) : Colors.transparent,
+          ),
+        ),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          children: [
+            Icon(
+              isSelected ? Icons.check_circle_rounded : Icons.person_outline_rounded,
+              color: isSelected ? TfcColors.primary : Colors.white54,
+              size: 18,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: isSelected ? TfcColors.primary : Colors.white,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   PreferredSizeWidget _buildClientNavbar({
     required bool isCompact,
     required bool hasClient,
@@ -857,42 +1069,15 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
-              toolbarHeight: 44,
+              toolbarHeight: 50,
               bottom: _buildClientNavbar(isCompact: false, hasClient: client != null),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: TfcColors.primary, size: 20),
-                onPressed: widget.onBack,
-              ),
-              title: Row(
-                mainAxisSize: MainAxisSize.min,
-                textDirection: TextDirection.rtl,
-                children: [
-                  Text(
-                    client != null
-                        ? "ملف العميل: ${client.fullName}"
-                        : "تفاصيل وإدارة العملاء",
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  if (client == null) ...[
-                    const SizedBox(width: 12),
-                    Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildMainTabChip(0, "دليل العملاء", Icons.people_alt_rounded),
-                          const SizedBox(width: 4),
-                          _buildMainTabChip(1, "قسم المتابعات العامة", Icons.schedule_rounded),
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
+              leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: false),
+              leadingWidth: 64,
+              title: Text(
+                client != null
+                    ? "ملف العميل: ${client.fullName}"
+                    : "تفاصيل وإدارة العملاء",
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               centerTitle: false,
               actions: [
@@ -998,30 +1183,6 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                                             ),
                                           ),
                                           const Spacer(),
-                                          if (widget.onOpenNewClientForm != null)
-                                            InteractiveHoverCard(
-                                              onTap: widget.onOpenNewClientForm,
-                                              glowColor: Colors.greenAccent,
-                                              backgroundColor: Colors.green.withValues(alpha: 0.25),
-                                              borderRadius: BorderRadius.circular(8),
-                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                              child: const Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  Icon(Icons.add_circle_outline, color: Colors.greenAccent, size: 16),
-                                                  SizedBox(width: 4),
-                                                  Text(
-                                                    "طلب تمويل جديد",
-                                                    style: TextStyle(
-                                                      color: Colors.greenAccent,
-                                                      fontSize: 11,
-                                                      fontWeight: FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          const SizedBox(width: 6),
                                           // ── Collapse sidebar button ──
                                           Tooltip(
                                             message: "إخفاء القائمة الجانبية",
@@ -1039,52 +1200,6 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                                             ),
                                           ),
                                         ],
-                                      ),
-                                      const SizedBox(height: 12),
-
-                                      // ── Search field (always visible) ──
-                                      Directionality(
-                                        textDirection: TextDirection.rtl,
-                                        child: TextField(
-                                          controller: _clientSearchController,
-                                          style: const TextStyle(color: Colors.white, fontSize: 13),
-                                          onChanged: (val) {
-                                            setState(() {
-                                              _clientSearchQuery = val;
-                                            });
-                                          },
-                                          decoration: InputDecoration(
-                                            hintText: "بحث بالاسم، الهاتف، الرقم القومي...",
-                                            hintStyle: const TextStyle(color: TfcColors.outline, fontSize: 11),
-                                            prefixIcon: const Icon(Icons.search, color: TfcColors.outline, size: 18),
-                                            suffixIcon: _clientSearchQuery.isNotEmpty
-                                                ? IconButton(
-                                                    icon: const Icon(Icons.clear, color: TfcColors.outline, size: 16),
-                                                    onPressed: () {
-                                                      _clientSearchController.clear();
-                                                      setState(() {
-                                                        _clientSearchQuery = "";
-                                                      });
-                                                    },
-                                                  )
-                                                : null,
-                                            filled: true,
-                                            fillColor: Colors.white.withValues(alpha: 0.03),
-                                            contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                                            border: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(10),
-                                              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                            ),
-                                            enabledBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(10),
-                                              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                            ),
-                                            focusedBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(10),
-                                              borderSide: BorderSide(color: TfcColors.primary.withValues(alpha: 0.4)),
-                                            ),
-                                          ),
-                                        ),
                                       ),
                                       const SizedBox(height: 8),
                                       if (ref.watch(themeProvider).isModern) ...[
@@ -1203,48 +1318,6 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                                                       _selectedStatusFilter = val;
                                                     });
                                                     _saveFilter('client_details_status_filter', val);
-                                                  }
-                                                },
-                                              ),
-                                            ),
-                                            const SizedBox(height: 8),
-                                            Directionality(
-                                              textDirection: TextDirection.rtl,
-                                              child: DropdownButtonFormField<String>(
-                                                initialValue: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
-                                                dropdownColor: TfcColors.surfaceDim,
-                                                style: const TextStyle(color: Colors.white, fontSize: 13),
-                                                decoration: InputDecoration(
-                                                  filled: true,
-                                                  fillColor: Colors.white.withValues(alpha: 0.03),
-                                                  contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                                                  border: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                                  ),
-                                                  enabledBorder: OutlineInputBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                    borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                                                  ),
-                                                ),
-                                                items: [
-                                                  const DropdownMenuItem(
-                                                    value: 'all',
-                                                    child: Text('كل المناديب', textDirection: TextDirection.rtl),
-                                                  ),
-                                                  ...reps.map((name) {
-                                                    return DropdownMenuItem(
-                                                      value: name,
-                                                      child: Text(name, textDirection: TextDirection.rtl),
-                                                    );
-                                                  }),
-                                                ],
-                                                onChanged: (val) {
-                                                  if (val != null) {
-                                                    setState(() {
-                                                      _selectedRepFilter = val;
-                                                    });
-                                                    _saveFilter('client_details_rep_filter', val);
                                                   }
                                                 },
                                               ),
@@ -1373,43 +1446,13 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             appBar: AppBar(
               backgroundColor: Colors.transparent,
               elevation: 0,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back, color: TfcColors.primary),
-                onPressed: widget.onBack,
-              ),
-              title: const Text("تفاصيل وإدارة العملاء", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+              leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: false),
+              leadingWidth: 64,
+              title: const Text("تفاصيل وإدارة العملاء", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
               bottom: _buildClientNavbar(
                 isCompact: constraints.maxWidth < 650,
                 hasClient: false,
               ),
-              actions: [
-                if (widget.onOpenNewClientForm != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-                    child: InteractiveHoverCard(
-                      onTap: widget.onOpenNewClientForm,
-                      glowColor: Colors.greenAccent,
-                      backgroundColor: Colors.green.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(8),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add_circle_outline, color: Colors.greenAccent, size: 16),
-                          SizedBox(width: 4),
-                          Text(
-                            "طلب تمويل",
-                            style: TextStyle(
-                              color: Colors.greenAccent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
             ),
             body: _selectedMainView == 1
                 ? Padding(
@@ -1421,50 +1464,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: TextField(
-                      controller: _clientSearchController,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      onChanged: (val) {
-                        setState(() {
-                          _clientSearchQuery = val;
-                        });
-                      },
-                      decoration: InputDecoration(
-                        hintText: "بحث بالاسم، الهاتف، الرقم القومي...",
-                        hintStyle: const TextStyle(color: TfcColors.outline, fontSize: 12),
-                        prefixIcon: const Icon(Icons.search, color: TfcColors.outline, size: 18),
-                        suffixIcon: _clientSearchQuery.isNotEmpty
-                            ? IconButton(
-                                icon: const Icon(Icons.clear, color: TfcColors.outline, size: 16),
-                                onPressed: () {
-                                  _clientSearchController.clear();
-                                  setState(() {
-                                    _clientSearchQuery = "";
-                                  });
-                                },
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.03),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 7, horizontal: 12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: TfcColors.primary.withValues(alpha: 0.4)),
-                        ),
-                      ),
-                    ),
-                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 4),
                   if (ref.watch(themeProvider).isModern) ...[
                     // Modern Stage Filter Chips matching tfc_mobile_prototype.html
                     SizedBox(
@@ -1536,49 +1536,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: reps.contains(_selectedRepFilter) ? _selectedRepFilter : 'all',
-                      dropdownColor: TfcColors.surfaceDim,
-                      style: const TextStyle(color: Colors.white, fontSize: 13),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.person_outline, color: TfcColors.outline, size: 18),
-                        filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.03),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                        ),
-                      ),
-                      items: [
-                        const DropdownMenuItem(
-                          value: 'all',
-                          child: Text('كل المناديب', textDirection: TextDirection.rtl),
-                        ),
-                        ...reps.map((name) {
-                          return DropdownMenuItem(
-                            value: name,
-                            child: Text(name, textDirection: TextDirection.rtl),
-                          );
-                        }),
-                      ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() {
-                            _selectedRepFilter = val;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Expanded(
                     child: filteredClients.isEmpty
                         ? const Center(
@@ -1657,43 +1615,13 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
               isCompact: constraints.maxWidth < 650,
               hasClient: true,
             ),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back, color: TfcColors.primary),
-              onPressed: () {
-                widget.onClientSelected?.call("");
-              },
-            ),
+            leading: _buildHeaderMenuButton(reps: reps, isMobileClientDetail: true),
+            leadingWidth: 64,
             title: Text(
               "ملف العميل: ${client.fullName}",
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             actions: [
-              if (widget.onOpenNewClientForm != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
-                  child: InteractiveHoverCard(
-                    onTap: widget.onOpenNewClientForm,
-                    glowColor: Colors.greenAccent,
-                    backgroundColor: Colors.green.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(8),
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.add_circle_outline, color: Colors.greenAccent, size: 14),
-                        SizedBox(width: 2),
-                        Text(
-                          "طلب تمويل",
-                          style: TextStyle(
-                            color: Colors.greenAccent,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               IconButton(
                 icon: const Icon(Icons.share, color: Colors.greenAccent),
                 tooltip: "مشاركة ملف العميل PDF (واتساب / ماسنجر...)",
@@ -8688,54 +8616,6 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             crossAxisAlignment: WrapCrossAlignment.center,
             textDirection: TextDirection.rtl,
             children: [
-              // Search input
-              SizedBox(
-                width: 280,
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: TextField(
-                    controller: _followUpSearchController,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    onChanged: (val) {
-                      setState(() {
-                        _followUpSearchQuery = val;
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: "بحث باسم العميل، الملاحظة، أو الموظف...",
-                      hintStyle: const TextStyle(color: TfcColors.outline, fontSize: 11),
-                      prefixIcon: const Icon(Icons.search, color: TfcColors.outline, size: 18),
-                      suffixIcon: _followUpSearchQuery.isNotEmpty
-                          ? IconButton(
-                              icon: const Icon(Icons.clear, color: TfcColors.outline, size: 16),
-                              onPressed: () {
-                                _followUpSearchController.clear();
-                                setState(() {
-                                  _followUpSearchQuery = "";
-                                });
-                              },
-                            )
-                          : null,
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.03),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: TfcColors.primary),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
               // Status Filter Dropdown
               SizedBox(
                 width: 220,
@@ -8773,46 +8653,6 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                           _selectedFollowUpStatusFilter = val;
                         });
                         _saveFilter('client_details_followup_status_filter', val);
-                      }
-                    },
-                  ),
-                ),
-              ),
-
-              // Representative Filter Dropdown
-              SizedBox(
-                width: 200,
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: DropdownButtonFormField<String>(
-                    initialValue: reps.contains(_selectedFollowUpRepFilter) ? _selectedFollowUpRepFilter : 'all',
-                    dropdownColor: TfcColors.surfaceDim,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    decoration: InputDecoration(
-                      labelText: "المندوب المسؤول",
-                      labelStyle: const TextStyle(color: TfcColors.outline, fontSize: 12),
-                      filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.03),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.05)),
-                      ),
-                    ),
-                    items: [
-                      const DropdownMenuItem(value: 'all', child: Text("كل المناديب", textDirection: TextDirection.rtl)),
-                      ...reps.map((name) => DropdownMenuItem(value: name, child: Text(name, textDirection: TextDirection.rtl))),
-                    ],
-                    onChanged: (val) {
-                      if (val != null) {
-                        setState(() {
-                          _selectedFollowUpRepFilter = val;
-                        });
-                        _saveFilter('client_details_followup_rep_filter', val);
                       }
                     },
                   ),
