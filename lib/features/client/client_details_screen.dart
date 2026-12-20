@@ -49,7 +49,7 @@ class ClientDetailsScreen extends ConsumerStatefulWidget {
 class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
   final TextEditingController _logController = TextEditingController();
   final _logFormKey = GlobalKey<FormState>();
-  int _selectedHistoryTab = 0;
+  int _selectedHistoryTab = 4;
 
   // 0: ملفات وطلبات العملاء, 1: قسم المتابعات الشاملة
   int _selectedMainView = 0;

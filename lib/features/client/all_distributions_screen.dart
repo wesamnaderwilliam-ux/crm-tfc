@@ -38,6 +38,7 @@ class _AllDistributionsScreenState extends ConsumerState<AllDistributionsScreen>
   String _selectedProgramFilter = 'all';
   String _selectedStatusFilter = 'all';
   DateTimeRange? _dateRange;
+  bool _showFilterBar = false;
 
   final Map<String, String> _statusNames = {
     'all': 'كل الحالات',
@@ -513,116 +514,187 @@ class _AllDistributionsScreenState extends ConsumerState<AllDistributionsScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Tabs Bar for Admin / Manager (Active vs Closed Distributions)
-                if (isAdminOrManager) ...[
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white10),
-                ),
-                child: Row(
-                  textDirection: TextDirection.rtl,
-                  children: [
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() {
-                          _selectedTab = 0;
-                          _selectedStatusFilter = 'all';
-                        }),
-                        borderRadius: BorderRadius.circular(8),
+                // Navbar: Active / Closed sections + Filter toggle button
+                Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF11192C).withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    textDirection: TextDirection.rtl,
+                    children: [
+                      if (isAdminOrManager) ...[
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => setState(() {
+                              _selectedTab = 0;
+                              _selectedStatusFilter = 'all';
+                            }),
+                            borderRadius: BorderRadius.circular(10),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _selectedTab == 0 ? TfcColors.primary : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.all_inclusive,
+                                    size: 15,
+                                    color: _selectedTab == 0 ? TfcColors.onPrimary : Colors.white70,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      "توزيعات نشطة ($activeCount)",
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: _selectedTab == 0 ? TfcColors.onPrimary : Colors.white70,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: isMobile ? 11 : 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => setState(() {
+                              _selectedTab = 1;
+                              _selectedStatusFilter = 'all';
+                            }),
+                            borderRadius: BorderRadius.circular(10),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _selectedTab == 1 ? Colors.blueGrey : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.lock_outline,
+                                    size: 15,
+                                    color: _selectedTab == 1 ? Colors.white : Colors.white70,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      "توزيعات مغلقة ($closedCount)",
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: _selectedTab == 1 ? Colors.white : Colors.white70,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: isMobile ? 11 : 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      InkWell(
+                        onTap: () => setState(() => _showFilterBar = !_showFilterBar),
+                        borderRadius: BorderRadius.circular(10),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 7),
+                          padding: EdgeInsets.symmetric(horizontal: isMobile ? 10 : 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: _selectedTab == 0 ? TfcColors.primary : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
+                            color: _showFilterBar
+                                ? TfcColors.primary.withValues(alpha: 0.22)
+                                : Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _showFilterBar
+                                  ? TfcColors.primary.withValues(alpha: 0.6)
+                                  : Colors.white.withValues(alpha: 0.12),
+                            ),
                           ),
-                          alignment: Alignment.center,
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
-                                Icons.all_inclusive,
-                                size: 15,
-                                color: _selectedTab == 0 ? Colors.black : Colors.white70,
-                              ),
-                              const SizedBox(width: 6),
+                              const Icon(Icons.tune_rounded, size: 15, color: TfcColors.primary),
+                              const SizedBox(width: 5),
                               Text(
-                                "التوزيعات النشطة ($activeCount)",
-                                style: TextStyle(
-                                  color: _selectedTab == 0 ? Colors.black : Colors.white70,
+                                isMobile ? "تصفية" : "تصفية وتصفح التوزيعات",
+                                style: const TextStyle(
+                                  color: Colors.white,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 12,
+                                  fontSize: 11.5,
                                 ),
                               ),
+                              if (((_selectedBankFilter != 'all' ? 1 : 0) +
+                                      (_selectedProgramFilter != 'all' ? 1 : 0) +
+                                      (_selectedStatusFilter != 'all' ? 1 : 0) +
+                                      (_dateRange != null ? 1 : 0)) >
+                                  0) ...[
+                                const SizedBox(width: 5),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                  decoration: BoxDecoration(
+                                    color: TfcColors.primary,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    "${(_selectedBankFilter != 'all' ? 1 : 0) + (_selectedProgramFilter != 'all' ? 1 : 0) + (_selectedStatusFilter != 'all' ? 1 : 0) + (_dateRange != null ? 1 : 0)}",
+                                    style: const TextStyle(
+                                      color: TfcColors.onPrimary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: InkWell(
-                        onTap: () => setState(() {
-                          _selectedTab = 1;
-                          _selectedStatusFilter = 'all';
-                        }),
-                        borderRadius: BorderRadius.circular(8),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          decoration: BoxDecoration(
-                            color: _selectedTab == 1 ? Colors.blueGrey : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          alignment: Alignment.center,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.lock_outline,
-                                size: 15,
-                                color: _selectedTab == 1 ? Colors.white : Colors.white70,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                "توزيعات مغلقة ($closedCount)",
-                                style: TextStyle(
-                                  color: _selectedTab == 1 ? Colors.white : Colors.white70,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
 
-            // Filters Card
-            ToggleableFilterPanel(
-              title: "تصفية وتصفح التوزيعات 🔍",
-              activeFilterCount: (_selectedBankFilter != 'all' ? 1 : 0) +
-                  (_selectedProgramFilter != 'all' ? 1 : 0) +
-                  (_selectedStatusFilter != 'all' ? 1 : 0) +
-                  (_dateRange != null ? 1 : 0),
-              onResetFilter: () {
-                setState(() {
-                  _selectedBankFilter = 'all';
-                  _selectedProgramFilter = 'all';
-                  _selectedStatusFilter = 'all';
-                  _dateRange = null;
-                });
-              },
-              filterContent: LayoutBuilder(
-                builder: (context, constraints) {
+            // Extra Filter Strip (slides open from navbar & hides after applying)
+            AnimatedCrossFade(
+              duration: const Duration(milliseconds: 220),
+              crossFadeState: _showFilterBar ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+              firstChild: const SizedBox(width: double.infinity),
+              secondChild: Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF11192C).withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: TfcColors.primary.withValues(alpha: 0.35)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
                   final isWide = constraints.maxWidth >= 600;
                   final children = [
                     // Bank Filter - only banks present in distributions
@@ -795,8 +867,41 @@ class _AllDistributionsScreenState extends ConsumerState<AllDistributionsScreen>
                   );
                 },
               ),
+                    const SizedBox(height: 12),
+                    Row(
+                      textDirection: TextDirection.rtl,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton.icon(
+                          onPressed: () {
+                            setState(() {
+                              _selectedBankFilter = 'all';
+                              _selectedProgramFilter = 'all';
+                              _selectedStatusFilter = 'all';
+                              _dateRange = null;
+                              _showFilterBar = false;
+                            });
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 15, color: Colors.white70),
+                          label: const Text("إعادة ضبط", style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton.icon(
+                          onPressed: () => setState(() => _showFilterBar = false),
+                          icon: const Icon(Icons.check_circle_rounded, size: 15),
+                          label: const Text("تطبيق التصفية"),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
 
             // Distributions List/Table
             Expanded(

@@ -1010,7 +1010,7 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
               ),
               const SizedBox(height: 40),
 
-              // Footer Buttons Action Bar (Hidden in step 1 since buttons are placed directly after cards)
+              // Footer Buttons Action Bar (Hidden in step 1 since buttons are placed directly after the car card)
               if (_activeStep != 1)
                 _buildStepNavRow(),
             ],
@@ -1021,91 +1021,99 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
   }
 
   Widget _buildStepNavRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      textDirection: TextDirection.rtl,
-      children: [
-        if (_activeStep < 2)
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TfcColors.primary,
-              foregroundColor: TfcColors.onPrimary,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 24, vertical: 16),
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        textDirection: TextDirection.rtl,
+        children: [
+          if (_activeStep < 2)
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TfcColors.primary,
+                foregroundColor: TfcColors.onPrimary,
+                minimumSize: const Size(110, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () {
+                setState(() {
+                  _activeStep++;
+                });
+              },
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: TextDirection.rtl,
+                children: [
+                  Text("التالي", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                  SizedBox(width: 6),
+                  Icon(Icons.arrow_back, size: 16),
+                ],
+              ),
+            )
+          else
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: TfcColors.primary,
+                foregroundColor: TfcColors.onPrimary,
+                minimumSize: const Size(130, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: _isSubmitting ? null : _submitForm,
+              child: _isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.black,
+                      ),
+                    )
+                  : Text(_isEditMode ? "حفظ التعديلات" : "حفظ ومتابعة",
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
             ),
-            onPressed: () {
-              setState(() {
-                _activeStep++;
-              });
-            },
-            child: const Row(
-              textDirection: TextDirection.rtl,
-              children: [
-                Text("التالي",
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                SizedBox(width: 8),
-                Icon(Icons.arrow_back, size: 16),
-              ],
+          if (_activeStep > 0)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: TfcColors.glassBorder),
+                minimumSize: const Size(100, 42),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () {
+                setState(() {
+                  _activeStep--;
+                });
+              },
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: TextDirection.rtl,
+                children: [
+                  Icon(Icons.arrow_forward, size: 16, color: Colors.white),
+                  SizedBox(width: 6),
+                  Text("السابق", style: TextStyle(color: Colors.white, fontSize: 13)),
+                ],
+              ),
             ),
-          )
-        else
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TfcColors.primary,
-              foregroundColor: TfcColors.onPrimary,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 32, vertical: 16),
-              shadowColor:
-                  TfcColors.primary.withAlpha((0.4 * 255).toInt()),
-              elevation: 6,
-            ),
-            onPressed: _isSubmitting ? null : _submitForm,
-            child: _isSubmitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.black,
-                    ),
-                  )
-                : Text(_isEditMode ? "حفظ التعديلات" : "حفظ ومتابعة",
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-          ),
-        if (_activeStep > 0)
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: TfcColors.outline),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 24, vertical: 16),
-            ),
-            onPressed: () {
-              setState(() {
-                _activeStep--;
-              });
-            },
-            child: const Row(
-              textDirection: TextDirection.rtl,
-              children: [
-                Icon(Icons.arrow_forward,
-                    size: 16, color: Colors.white),
-                SizedBox(width: 8),
-                Text("السابق", style: TextStyle(color: Colors.white)),
-              ],
-            ),
-          )
-        else
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.white24),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 24, vertical: 16),
+              side: BorderSide(color: Colors.white.withValues(alpha: 0.16)),
+              minimumSize: const Size(84, 42),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: widget.onComplete,
-            child: const Text("إلغاء",
-                style: TextStyle(color: Colors.white)),
+            child: const Text("إلغاء", style: TextStyle(color: Colors.white70, fontSize: 13)),
           ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1331,11 +1339,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                         keyboardType: TextInputType.number,
                         decoration:
                             const InputDecoration(hintText: "10029384758694"),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return null;
-                          if (v.trim().length < 10) return "يرجى كتابة رقم صحيح";
-                          return null;
-                        },
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -1362,11 +1365,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                         keyboardType: TextInputType.number,
                         decoration:
                             const InputDecoration(hintText: "10029384758694"),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return null;
-                          if (v.trim().length < 10) return "يرجى كتابة رقم صحيح";
-                          return null;
-                        },
                       ),
                     ),
                   ),
@@ -1789,7 +1787,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                 controller: entry['activity'],
                                 textAlign: TextAlign.right,
                                 decoration: const InputDecoration(hintText: "مثال: تجارة مواد البناء"),
-                                validator: (v) => v!.isEmpty ? "مطلوب" : null,
                               ),
                             ),
                           ),
@@ -1801,7 +1798,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                 controller: entry['startDate'],
                                 textAlign: TextAlign.right,
                                 decoration: const InputDecoration(hintText: "سنة البدء أو تاريخ كامل"),
-                                validator: (v) => v!.isEmpty ? "مطلوب" : null,
                               ),
                             ),
                           ),
@@ -1815,7 +1811,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                           controller: entry['place'],
                           textAlign: TextAlign.right,
                           decoration: const InputDecoration(hintText: "العنوان بالكامل أو المحافظة والحي"),
-                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -2043,7 +2038,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                             controller: entry['specialization'],
                             textAlign: TextAlign.right,
                             decoration: const InputDecoration(hintText: "مثال: باطنة، أسنان..."),
-                            validator: (v) => v!.isEmpty ? "مطلوب" : null,
                           ),
                         ),
                       if (['doctor_clinic', 'doctor_hospital'].contains(_employmentType))
@@ -2058,7 +2052,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                 controller: entry['practiceStartDate'],
                                 textAlign: TextAlign.right,
                                 decoration: const InputDecoration(hintText: "مثال: 2015-05-01"),
-                                validator: (v) => v!.isEmpty ? "مطلوب" : null,
                               ),
                             ),
                           ),
@@ -2071,7 +2064,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                   controller: entry['licenseDate'],
                                   textAlign: TextAlign.right,
                                   decoration: const InputDecoration(hintText: "مثال: 2018-01-01"),
-                                  validator: (v) => v!.isEmpty ? "مطلوب" : null,
                                 ),
                               ),
                             ),
@@ -2241,7 +2233,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                           controller: _salaryBankEntries[idx]['bank'],
                                           textAlign: TextAlign.right,
                                           decoration: const InputDecoration(hintText: "اسم البنك"),
-                                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                                         ),
                                       ),
                                       const SizedBox(height: 8),
@@ -2252,7 +2243,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                           textAlign: TextAlign.right,
                                           keyboardType: TextInputType.number,
                                           decoration: const InputDecoration(hintText: "0.00"),
-                                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                                         ),
                                       ),
                                     ],
@@ -2269,7 +2259,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                           controller: _salaryBankEntries[idx]['bank'],
                                           textAlign: TextAlign.right,
                                           decoration: const InputDecoration(hintText: "اسم البنك"),
-                                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                                         ),
                                       ),
                                     ),
@@ -2283,7 +2272,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                                           textAlign: TextAlign.right,
                                           keyboardType: TextInputType.number,
                                           decoration: const InputDecoration(hintText: "0.00"),
-                                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                                         ),
                                       ),
                                     ),
@@ -2317,7 +2305,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                           keyboardType: TextInputType.number,
                           decoration: const InputDecoration(
                               hintText: "قيمة الراتب النقدي"),
-                          validator: (v) => v!.isEmpty ? "مطلوب" : null,
                         ),
                       ),
                     ],
@@ -2789,11 +2776,7 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                   label: const Text("إضافة بطاقة / طلب"),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Divider(color: Colors.white12),
               const SizedBox(height: 8),
-              // Navigation actions placed directly after the cards
-              _buildStepNavRow(),
             ],
           ),
         )),
@@ -3255,6 +3238,10 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
           ),
         ),
 
+        const SizedBox(height: 16),
+        // Navigation actions placed directly after the car ownership card
+        _buildStepNavRow(),
+
         const SizedBox(height: 24),
         // Credit Summary Card
         _buildCreditSummaryCard(),
@@ -3287,7 +3274,6 @@ class _NewClientScreenState extends ConsumerState<NewClientScreen> {
                     textAlign: TextAlign.right,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(hintText: "0.00"),
-                    validator: (v) => v!.isEmpty ? "مطلوب" : null,
                   ),
                 );
                 Widget field2 = _buildFormField(
