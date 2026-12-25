@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:convert';
 import '../../core/theme.dart';
+import '../../core/neumorphism_extensions.dart';
 import '../../core/supabase_config.dart';
 import '../../models/client_model.dart';
 import '../../models/tracking_models.dart';
@@ -1090,10 +1091,8 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                   : Stack(
                       children: [
                         // 1. Full Client List (replaces the old clients table)
-                        GlassCard(
-                          padding: const EdgeInsets.all(14),
-                          borderColor: Colors.white.withValues(alpha: 0.06),
-                          fillColor: TfcColors.surfaceDim.withValues(alpha: 0.45),
+                        NeumorphismCard(
+                          elevation: 8,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
@@ -1133,9 +1132,11 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                               ),
                               const SizedBox(height: 10),
                               // ── Scrollable Status Filter Strip ──
-                              SizedBox(
-                                height: 38,
-                                child: ListView(
+                              NeumorphismCard(
+                                elevation: 4,
+                                child: SizedBox(
+                                  height: 38,
+                                  child: ListView(
                                   scrollDirection: Axis.horizontal,
                                   physics: const BouncingScrollPhysics(),
                                   children: [
