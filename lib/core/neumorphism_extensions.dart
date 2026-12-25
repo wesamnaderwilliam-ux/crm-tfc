@@ -1,179 +1,171 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../theme.dart';
 
-// =============================================================================
-// NEUMORPHISM COLOR PALETTE
-// =============================================================================
-
+/// Neumorphism color palette for Midnight Aurora theme
 class NeumorphismColors {
-  // Base colors for neumorphism effect
-  static const Color lightShadow = Color(0xFFFFFFFF); // #FFFFFF
-  static const Color darkShadow = Color(0xFF0D1321); // Midnight Aurora deep navy
+  // Dark neumorphism colors matching Midnight Aurora (#0D1321, #14B8A6, #38BDF8)
+  static const Color darkBackground = Color(0xFF0D1321);
+  static const Color darkSurface = Color(0xFF14B8A6);
+  static const Color darkAccent = Color(0xFF38BDF8);
   
-  // Neumorphism surface colors
-  static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color darkSurface = Color(0xFF1A2234);
+  // Neumorphism shadow colors
+  static const Color neuShadowLight = Color(0x1A000000); // 10% black
+  static const Color neuShadowMedium = Color(0x2E000000); // 18% black
+  static const Color neuShadowDark = Color(0x4C000000); // 30% black
   
-  // Soft neumorphism tones
-  static const Color lightRaised = Color(0xFFFFFFFF);
-  static const Color darkRaised = Color(0xFF151C2B);
-  
-  // Border colors
-  static const Color lightBorder = Color(0xFFE0E8F0);
-  static const Color darkBorder = Color(0xFF3A4B6B);
-  
-  // Text colors optimized for neumorphism
-  static const Color lightText = Color(0xFF1E293B);
-  static const Color darkText = Color(0xF0F8FAFC);
-  
-  // Highlight and inset for neumorphism toggle
-  static const Color lightHighlight = Color(0xFFFFFFFF);
-  static const Color lightInset = Color(0xFFE2E8F0);
-  static const Color darkHighlight = Color(0xFF1E2A45);
-  static const Color darkInset = Color(0xFF0D1321);
+  // Highlight and shadow for neumorphism effect
+  static const Color neuHighlight = Color(0x15FFFFFF);
+  static const Color neuShadow = Color(0x32000000);
 }
 
-// =============================================================================
-// NEUMORPHISM CARD WIDGET
-// =============================================================================
+/// Helper for neumorphism raised decoration
+class _neuRaisedDecoration {
+  static BoxDecoration get raised => BoxDecoration(
+        color: TfcColors.surfaceDim,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: NeumorphismColors.neuShadowLight,
+            blurRadius: 8,
+            offset: const Offset(4, 4),
+          ),
+          BoxShadow(
+            color: NeumorphismColors.neuShadowDark,
+            blurRadius: 8,
+            offset: const Offset(-4, -4),
+          ),
+        ],
+      );
+}
 
-/// Neumorphism card that can show either "light" or "dark" mode effect
-/// Based on the light source direction determining the shadow sides
+/// Helper for neumorphism pressed decoration
+class _neuPressedDecoration {
+  static BoxDecoration get pressed => BoxDecoration(
+        color: TfcColors.surfaceDim,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: NeumorphismColors.neuShadowMedium,
+            blurRadius: 4,
+            offset: const Offset(2, 2),
+          ),
+          BoxShadow(
+            color: NeumorphismColors.neuShadowDark,
+            blurRadius: 4,
+            offset: const Offset(-2, -2),
+          ),
+        ],
+      );
+}
+
+/// Neumorphism Card widget
 class NeumorphismCard extends StatelessWidget {
   final Widget child;
-  final double elevation; // Positive = light from top-left, Negative = light from bottom-right
-  final double borderRadius;
+  final double? borderRadius;
   final Color? color;
   final EdgeInsetsGeometry? padding;
+  final BoxShadow? shadow;
+  final VoidCallback? onTap;
   final EdgeInsetsGeometry? margin;
 
   const NeumorphismCard({
     super.key,
     required this.child,
-    this.elevation = 8, // Default light source direction
     this.borderRadius = 16,
     this.color,
     this.padding,
+    this.shadow,
+    this.onTap,
     this.margin,
   });
 
-  /// Creates a card with light neumorphism (light from top-left)
-  factory NeumorphismCard.light({required Widget child, double borderRadius = 16, Color? color}) {
-    return NeumorphismCard(
-      child: child,
-      elevation: 8,
-      borderRadius: borderRadius,
-      color: color ?? NeumorphismColors.lightRaised,
-    );
-  }
-
-  /// Creates a card with dark neumorphism (light from top-left on dark background)
-  factory NeumorphismCard.dark({required Widget child, double borderRadius = 16, Color? color}) {
-    return NeumorphismCard(
-      child: child,
-      elevation: 8,
-      borderRadius: borderRadius,
-      color: color ?? NeumorphismColors.darkRaised,
-    );
-  }
-
-  /// Creates a card with inverted neumorphism (inset effect)
-  factory NeumorphismCard.inverted({required Widget child, double borderRadius = 16, Color? color}) {
-    return NeumorphismCard(
-      child: child,
-      elevation: -8, // Inset effect
-      borderRadius: borderRadius,
-      color: color ?? NeumorphismColors.darkSurface,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final color = this.color ?? NeumorphismColors.darkRaised;
-    final shadowColor = elevation > 0 
-        ? NeumorphismColors.lightShadow.withValues(alpha: 0.4)
-        : NeumorphismColors.darkShadow.withValues(alpha: 0.6);
-    
+    final color = this.color ?? TfcColors.surfaceDim;
+    final decoration = BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(borderRadius ?? 16),
+      boxShadow: shadow ?? const [
+        BoxShadow(
+          color Color(0x32000000),
+          blurRadius: 8,
+          offset: Offset(4, 4),
+        ),
+        BoxShadow(
+          color Color(0x15FFFFFF),
+          blurRadius: 8,
+          offset: Offset(-4, -4),
+        ),
+      ],
+    );
+
+    if (onTap != null) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(borderRadius ?? 16),
+        onTap: onTap,
+        child: Container(
+          margin: margin,
+          decoration: decoration,
+          child: child,
+        ),
+      );
+    }
+
     return Container(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(borderRadius),
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor,
-            blurRadius: elevation.abs() * 3,
-            offset: const Offset(5, 5), // Light from top-left
-          ),
-          BoxShadow(
-            color: color == NeumorphismColors.lightRaised 
-                ? NeumorphismColors.darkShadow.withValues(alpha: 0.2) 
-                : NeumorphismColors.lightShadow.withValues(alpha: 0.2),
-            blurRadius: elevation.abs() * 3,
-            offset: const Offset(-5, -5), // Inset highlight
-          ),
-        ],
-      ),
       margin: margin,
-      padding: padding ?? const EdgeInsets.all(16),
+      decoration: decoration,
       child: child,
     );
   }
 }
 
-// =============================================================================
-// NEUMORPHISM BUTTON
-// =============================================================================
-
-/// Neumorphism button with toggle effect
+/// Neumorphism Button widget
 class NeumorphismButton extends StatelessWidget {
-  final String label;
+  final String text;
   final VoidCallback onPressed;
-  final double elevation;
-  final double borderRadius;
+  final double? borderRadius;
   final Color? color;
-  final TextStyle? textStyle;
-  final bool isActive; // For toggle state
-  final Color? activeColor;
-  final Color? inactiveColor;
+  final Color? textColor;
+  final double? width;
+  final double? height;
+  final bool elevated;
 
   const NeumorphismButton({
     super.key,
-    required this.label,
+    required this.text,
     required this.onPressed,
-    this.elevation = 6,
-    this.borderRadius = 12,
+    this.borderRadius = 16,
     this.color,
-    this.textStyle,
-    this.isActive = false,
-    this.activeColor,
-    this.inactiveColor,
+    this.textColor,
+    this.width,
+    this.height = 50,
+    this.elevated = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLightMode = Theme.of(context).brightness == Brightness.light;
-    final buttonColor = isActive ? (activeColor ?? NeumorphismColors.primary) : (inactiveColor ?? color ?? NeumorphismColors.darkSurface);
-    final shadowColor = isActive 
-        ? NeumorphismColors.lightShadow.withValues(alpha: 0.5) 
-        : NeumorphismColors.darkShadow.withValues(alpha: 0.4);
+    final buttonColor = color ?? NeumorphismColors.darkSurface;
+    final textColorVal = textColor ?? Colors.white;
     
-    return ElevatedButton(
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
+    return SizedBox(
+      width: width,
+      height: height,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: buttonColor,
+          foregroundColor: textColorVal,
+          elevation: elevated ? 8 : 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(borderRadius ?? 16),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      ),
-      child: NeumorphismGlow(
-        color: buttonColor,
         child: Text(
-          label,
-          style: textStyle ?? const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
+          text,
+          style: TextStyle(
+            color: textColorVal,
+            fontWeight: FontWeight.bold,
             fontSize: 14,
           ),
         ),
@@ -182,278 +174,169 @@ class NeumorphismButton extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// NEUMORPHISM GLOW DECORATOR
-// =============================================================================
-
-/// Wrapper that adds neumorphism glow effect to any child
-class NeumorphismGlow extends StatelessWidget {
-  final Color color;
-  final Widget child;
-  final double blur;
-  final double spread;
-
-  const NeumorphismGlow({
-    super.key,
-    required this.color,
-    required this.child,
-    this.blur = 8,
-    this.spread = 2,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.3),
-            blurRadius: blur,
-            spreadRadius: spread,
-            offset: const Offset(3, 3),
-          ),
-          const BoxShadow(
-            color: Colors.white10,
-            blurRadius: 2,
-            spreadRadius: 1,
-            offset: Offset(-3, -3),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(8),
-      child: child,
-    );
-  }
-}
-
-// =============================================================================
-// SWIPABLE SECTIONS LAYOUT
-// =============================================================================
-
-/// Controller for managing swiper section page changes
-class SwiperSectionController extends ChangeNotifier {
-  int _currentSection = 0;
-  final int totalSections;
-
-  SwiperSectionController({required this.totalSections});
-
-  int get currentSection => _currentSection;
-
-  set currentSection(int section) {
-    if (section >= 0 && section < totalSections) {
-      _currentSection = section;
-      notifyListeners();
-    }
-  }
-
-  // Jump to next section
-  void nextSection() {
-    if (_currentSection < totalSections - 1) {
-      _currentSection++;
-      notifyListeners();
-    }
-  }
-
-  // Jump to previous section
-  void previousSection() {
-    if (_currentSection > 0) {
-      _currentSection--;
-      notifyListeners();
-    }
-  }
-
-  // Jump to specific section
-  void jumpTo(int section) {
-    currentSection = section;
-  }
-}
-
-// =============================================================================
-// SWIPABLE CLIENT SECTIONS WIDGET
-// =============================================================================
-
-/// A swipeable container that allows users to swipe between different client detail sections
-/// Each section can have its own content and header
-class SwipableClientSections extends StatefulWidget {
-  final List<Widget> sections; // List of section widgets
-  final String? initialSection; // Optional initial section name
-  final ValueChanged<int>? onSectionChanged; // Callback when section changes
-  final Duration duration; // Animation duration
-  final Curve curve; // Animation curve
-
-  const SwipableClientSections({
-    super.key,
-    required this.sections,
-    this.initialSection,
-    this.onSectionChanged,
-    this.duration = const Duration(milliseconds: 300),
-    this.curve = Curves.easeInOut,
-  });
-
-  @override
-  State<SwipableClientSections> createState() => _SwipableClientSectionsState();
-}
-
-class _SwipableClientSectionsState extends State<SwipableClientSections>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  int _currentIndex = 0;
-  late SwiperSectionController _sectionController;
-
-  @override
-  void initState() {
-    super.initState();
-    _sectionController = SwiperSectionController(totalSections: widget.sections.length);
-    
-    // Set initial section if provided
-    if (widget.initialSection != null) {
-      final initialIndex = widget.sections.indexWhere(
-        (section) => /* Check by key or index */ true,
-      );
-      _currentIndex = initialIndex ?? 0;
-    } else {
-      _currentIndex = 0;
-    }
-
-    _animationController = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  // Handle horizontal swipe left (go to next section)
-  void _handleSwipeLeft() {
-    _sectionController.nextSection();
-    setState(() {
-      _currentIndex = _sectionController.currentSection;
-    });
-  }
-
-  // Handle horizontal swipe right (go to previous section)
-  void _handleSwipeRight() {
-    _sectionController.previousSection();
-    setState(() {
-      _currentIndex = _sectionController.currentSection;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onHorizontalDragEnd: (details) {
-        // Swipe threshold: minimum pixel distance
-        const double minSwipeDistance = 50.0;
-        if (details.primaryVelocity! > 0 && 
-            details.primaryDelta!.abs() > minSwipeDistance) {
-          // Swipe right - go to previous
-          _handleSwipeRight();
-        } else if (details.primaryVelocity! < 0 && 
-                    details.primaryDelta!.abs() > minSwipeDistance) {
-          // Swipe left - go to next
-          _handleSwipeLeft();
-        }
-      },
-      child: AnimatedSwitcher(
-        duration: widget.duration,
-        transitionBuilder: (Widget child, Animation<double> animation) {
-          return SlideTransition(
-            position: Tween<Offset>(
-              begin: _currentIndex == 0 ? Offset(1, 0) : Offset(-1, 0),
-              end: Offset(0, 0),
-            ).animate(animation),
-            child: child,
-          );
-        },
-        child: NeumorphismCard(
-          elevation: 8,
-          child: widget.sections[_currentIndex],
-        ),
-      ),
-    );
-  }
-}
-
-// =============================================================================
-// NEUMORPHISM TEXT THEMED WIDGET
-// =============================================================================
-
-/// Text widget optimized for neumorphism dark mode
+/// Neumorphism Text widget
 class NeumorphismText extends StatelessWidget {
-  final String data;
+  final String text;
   final TextStyle? style;
+  final Color? color;
   final TextAlign? textAlign;
-  final TextDirection? textDirection;
 
   const NeumorphismText({
     super.key,
-    required this.data,
+    required this.text,
     this.style,
+    this.color,
     this.textAlign,
-    this.textDirection,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultStyle = style ?? const TextStyle(
-      color: TfcColors.onSurface,
-      fontSize: 14,
-    );
-    
+    final textColor = color ?? TfcColors.onSurface;
     return Text(
-      data,
-      style: defaultStyle.copyWith(
-        color: isDark ? NeumorphismColors.darkText : NeumorphismColors.lightText,
-      ),
+      text,
       textAlign: textAlign,
-      textDirection: textDirection,
+      style: style?.copyWith(color: textColor),
     );
   }
 }
 
-// =============================================================================
-// NEUMORPHISM DIVIDER
-// =============================================================================
-
-/// A neumorphism-style divider line
+/// Neumorphism Divider widget
 class NeumorphismDivider extends StatelessWidget {
-  final double thickness;
   final Color? color;
-  final double spaceAbove;
-  final double spaceBelow;
+  final double thickness;
+  final double space;
+  final double indent;
+  final double endIndent;
 
   const NeumorphismDivider({
     super.key,
-    this.thickness = 1,
     this.color,
-    this.spaceAbove = 8,
-    this.spaceBelow = 8,
+    this.thickness = 1,
+    this.space = 16,
+    this.indent = 8,
+    this.endIndent = 8,
   });
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor = color ?? (Theme.of(context).brightness == Brightness.dark 
-        ? NeumorphismColors.darkBorder 
-        : NeumorphismColors.lightBorder);
-    
+    final dividerColor = color ?? NeumorphismColors.neuShadowMedium;
     return Column(
-      children: [
-        SizedBox(height: spaceAbove),
+      children [
+        SizedBox(height: space),
         Container(
-          height: thickness,
           width: double.infinity,
+          height: thickness,
           color: dividerColor,
         ),
-        SizedBox(height: spaceBelow),
+        SizedBox(height: space),
       ],
+    );
+  }
+}
+
+/// Swipable Client Sections widget for mobile/desktop navigation
+class SwipableClientSections extends ConsumerWidget {
+  final PageController? controller;
+  final int itemCount;
+  final ValueChanged<int>? onPageChanged;
+  final Widget Function(int) builder;
+  final bool mobileView; // true for swipe, false for scroll + jump chips
+  final double? itemExtent;
+  final bool scrollDirectionHorizontal;
+
+  const SwipableClientSections({
+    super.key,
+    this.controller,
+    required this.itemCount,
+    this.onPageChanged,
+    required this.builder,
+    this.mobileView = true,
+    this.itemExtent,
+    this.scrollDirectionHorizontal = false,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    if (mobileView || !scrollDirectionHorizontal) {
+      // Mobile: PageView with swipe gestures
+      return PageView.builder(
+        controller: controller,
+        itemCount: itemCount,
+        onPageChanged: onPageChanged,
+        itemBuilder: (context, index) => Builder(
+          builder: (context) => Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Builder(builder: (context) => builder(index)),
+          ),
+        ),
+        scrollDirection: scrollDirectionHorizontal ? Axis.horizontal : Axis.vertical,
+      );
+    } else {
+      // Desktop: Horizontal scroll with jump chips
+      return Column(
+        children: [
+          // Jump chips for section selection
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: List.generate(itemCount, (index) => _BuildJumpChip(
+                index: index,
+                total: itemCount,
+                onSelect: () {
+                  // Jump to section
+                  controller?.jumpToPage(index);
+                },
+              )),
+            ),
+          ),
+          const SizedBox(height: 16),
+          // Content area with horizontal scroll
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: List.generate(itemCount, (index) => Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: builder(index),
+                )),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+  }
+}
+
+/// Jump chip for desktop section navigation
+class _BuildJumpChip extends StatelessWidget {
+  final int index;
+  final int total;
+  final VoidCallback onSelect;
+
+  const _BuildJumpChip({
+    required this.index,
+    required this.total,
+    required this.onSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = index == 0; // Simplified selection state
+    final color = isSelected ? NeumorphismColors.darkSurface : TfcColors.surfaceDim;
+    
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4.0),
+      child: FilterChip(
+        label: Text('${index + 1}'),
+        selected: isSelected,
+        selectedColor: color,
+        backgroundColor: TfcColors.surfaceDim,
+        side: BorderSide(color: isSelected ? NeumorphismColors.darkAccent : Colors.transparent),
+        onSelected: (_) => onSelect(),
+      ),
     );
   }
 }
