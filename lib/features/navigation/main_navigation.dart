@@ -416,11 +416,11 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
       builder: (ctx) => BackdropFilter(
         filter: ColorFilter.mode(Colors.black.withValues(alpha: 0.7), BlendMode.darken),
         child: Container(
-          height: MediaQuery.of(context).size.height * 0.85,
+          height: MediaQuery.of(context).size.height * 0.75,
           decoration: const BoxDecoration(
             color: Color(0xFF16162A),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border(top: BorderSide(color: Color(0xFF6C5CE7), width: 2)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+            border: Border(top: BorderSide(color: Color(0xFF6C5CE7), width: 1.5)),
           ),
           child: Column(
             children: [
@@ -621,10 +621,10 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                 child: GridView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    crossAxisSpacing: 8,
-                    mainAxisSpacing: 8,
-                    childAspectRatio: 1.15,
+                    crossAxisCount: 4,
+                    crossAxisSpacing: 6,
+                    mainAxisSpacing: 6,
+                    childAspectRatio: 1.3,
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
@@ -640,15 +640,15 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                       backgroundColor: isSelected
                           ? const Color(0xFF14B8A6).withValues(alpha: 0.16)
                           : Colors.white.withValues(alpha: 0.045),
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                      borderRadius: BorderRadius.circular(14),
+                      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 4),
+                      borderRadius: BorderRadius.circular(10),
                       child: Container(
                         decoration: isSelected
                             ? BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
                                   color: const Color(0xFF14B8A6).withValues(alpha: 0.65),
-                                  width: 1.1,
+                                  width: 0.9,
                                 ),
                               )
                             : null,
@@ -656,9 +656,9 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(7),
+                              padding: const EdgeInsets.all(5),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(11),
+                                borderRadius: BorderRadius.circular(8),
                                 color: isSelected
                                     ? const Color(0xFF14B8A6).withValues(alpha: 0.22)
                                     : Colors.white.withValues(alpha: 0.06),
@@ -666,10 +666,10 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                               child: Icon(
                                 item.icon,
                                 color: isSelected ? const Color(0xFF14B8A6) : const Color(0xFFCBD5E1),
-                                size: 20,
+                                size: 16,
                               ),
                             ),
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 3),
                             Text(
                               item.label,
                               textAlign: TextAlign.center,
@@ -678,7 +678,7 @@ class _MainNavigationWrapperState extends ConsumerState<MainNavigationWrapper> {
                               style: TextStyle(
                                 color: isSelected ? Colors.white : const Color(0xFFCBD5E1),
                                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
-                                fontSize: 10.5,
+                                fontSize: 9,
                                 height: 1.15,
                               ),
                             ),

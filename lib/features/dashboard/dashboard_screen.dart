@@ -49,38 +49,41 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       return Skeletonizer(
         enabled: true,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(12),
           child: Column(
             children: [
               NeumorphismCard(
+                borderRadius: 12,
                 child: Container(
-                  height: 110,
+                  height: 90,
                   decoration: BoxDecoration(
                     color: TfcColors.surfaceDim,
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Expanded(
                 child: NeumorphismCard(
+                  borderRadius: 12,
                   child: SingleChildScrollView(
                     physics: const NeverScrollableScrollPhysics(),
                     child: Column(
                       children: List.generate(
                         4,
                         (_) => NeumorphismCard(
+                          borderRadius: 12,
                           child: Container(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: TfcColors.surfaceDim,
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text("إجمالي الطلبات"),
-                                SizedBox(height: 8),
+                                SizedBox(height: 4),
                                 Text("000,000"),
                               ],
                             ),
@@ -152,13 +155,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onViewClient: widget.onViewClient,
     );
 
-    // Swipable sections for mobile/desktop
+    // Spatial UI: Swipable sections for mobile/desktop
     final PageController _pageController = PageController();
     final List<Widget> sectionWidgets = [
-      _buildKpiSection(context, totalRequestedAmount, approvedAmount, averageCreditScore, pendingCount, visibleClients.length),
-      _buildQuickActionsSection(context, permissions, isModern),
-      _buildFollowUpsSection(context, visibleClients, themeMode),
-      _buildStatusDistributionSection(context, visibleClients, themeMode),
+      _buildKpiSectionSpatial(context, totalRequestedAmount, approvedAmount, averageCreditScore, pendingCount, visibleClients.length),
+      _buildQuickActionsSpatial(context, permissions, isModern),
+      _buildFollowUpsSpatial(context, visibleClients, themeMode),
+      _buildStatusDistributionSpatial(context, visibleClients, themeMode),
     ];
 
     return Scaffold(
@@ -170,11 +173,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           return Column(
             children: [
               // Header Page Title
-              _buildHeader(context, authState, themeMode, isMobile),
+              _buildHeaderSpatial(context, authState, themeMode, isMobile),
 
               // Swipable sections
               Expanded(
                 child: NeumorphismCard(
+                  borderRadius: 20,
                   child: SwipableClientSections(
                     itemCount: sectionWidgets.length,
                     controller: _pageController,
@@ -189,23 +193,31 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               
               // Desktop: additional navigation hint
               if (!isMobile) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 NeumorphismCard(
+                  borderRadius: 16,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Text(
                         "التنقل بين الأقسام:",
-                        style: TextStyle(color: TfcColors.outline, fontSize: 12),
+                        style: TextStyle(color: TfcColors.outline, fontSize: 10),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 6),
                       ...List.generate(sectionWidgets.length, (index) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                        child: Chip(
-                          label: Text("${index + 1}"),
-                          backgroundColor: NeumorphismColors.darkSurface,
-                          side: BorderSide(
-                            color: NeumorphismColors.darkAccent,
+                        padding: const EdgeInsets.symmetric(horizontal: 3.0),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: NeumorphismColors.darkSurface,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            "${index + 1}",
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 9,
+                            ),
                           ),
                         ),
                       )),
@@ -220,14 +232,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // Header builder
-  Widget _buildHeader(BuildContext context, dynamic authState, AppThemeMode themeMode, bool isMobile) {
+  // Spatial UI Header
+  Widget _buildHeaderSpatial(BuildContext context, dynamic authState, AppThemeMode themeMode, bool isMobile) {
     return NeumorphismCard(
+      borderRadius: 16,
       color: TfcColors.surfaceDim,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: isMobile ? 10 : 14,
-          vertical: isMobile ? 8 : 10,
+          horizontal: isMobile ? 8 : 12,
+          vertical: isMobile ? 6 : 8,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -244,19 +257,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             ? "لوحة التحكم المالية (ثيم 3 - النموذج الكامل) 💎"
                             : (isModern ? "لوحة التحكم المالية (مودرن) ✨" : "لوحة التحكم المالية")),
                     style: TextStyle(
-                      fontSize: isMobile ? 16 : 20,
+                      fontSize: isMobile ? 14 : 16,
                       fontWeight: FontWeight.bold,
                       color: themeMode.isTheme4
                           ? const Color(0xFFE5B842)
                           : (isModern ? const Color(0xFFD4AF37) : TfcColors.primary),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
-                    "مرحباً بك، ${authState.fullName} - تابع طلبات التمويل والقروض",
+                    "مرحباً بك، ${authState.fullName} -تابع طلبات التمويل والقروض",
                     style: TextStyle(
                       color: isModern ? const Color(0xFF94A3B8) : TfcColors.outline,
-                      fontSize: isMobile ? 10 : 12,
+                      fontSize: isMobile ? 9 : 10,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -268,6 +281,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               icon: Icon(
                 Icons.refresh,
                 color: isModern ? const Color(0xFF00E5FF) : TfcColors.primary,
+                size: isMobile ? 20 : 24,
               ),
               tooltip: "تحديث",
               onPressed: () =>
@@ -279,8 +293,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // KPI Section with Neumorphism style
-  Widget _buildKpiSection(
+  // KPI Section with Spatial UI style and smaller sizes
+  Widget _buildKpiSectionSpatial(
     BuildContext context,
     double totalRequestedAmount,
     double approvedAmount,
@@ -289,26 +303,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     int totalClients,
   ) {
     return NeumorphismCard(
+      borderRadius: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header title
+          // Header title with smaller font
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Row(
               textDirection: TextDirection.rtl,
               children: [
-                const Icon(
+                Icon(
                   Icons.dashboard,
                   color: NeumorphismColors.darkAccent,
-                  size: 24,
+                  size: 20,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 8),
                 const Text(
                   "الإحصائيات المالية",
                   style: TextStyle(
                     color: TfcColors.primary,
-                    fontSize: 18,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -316,30 +331,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
           
-          // KPI Cards in a row with Neumorphism style
-          const SizedBox(height: 16),
+          // KPI Cards in a row with smaller size
+          const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildNeumorphicKpiCard(
+              _buildNeumorphicKpiCardSpatial(
                 title: "إجمالي التمويل المطلوب",
                 value: "${_formatMoney(totalRequestedAmount)} ج.م",
                 icon: Icons.account_balance_wallet_rounded,
                 color: NeumorphismColors.darkSurface,
               ),
-              _buildNeumorphicKpiCard(
+              _buildNeumorphicKpiCardSpatial(
                 title: "التمويلات المعتمدة",
                 value: "${_formatMoney(approvedAmount)} ج.م",
                 icon: Icons.check_circle_rounded,
                 color: NeumorphismColors.darkAccent,
               ),
-              _buildNeumorphicKpiCard(
+              _buildNeumorphicKpiCardSpatial(
                 title: "متوسط الآي سكور",
                 value: "${averageCreditScore.toStringAsFixed(0)} / 850",
                 icon: Icons.speed_rounded,
                 color: NeumorphismColors.darkBackground,
               ),
-              _buildNeumorphicKpiCard(
+              _buildNeumorphicKpiCardSpatial(
                 title: "الطلبات المعلقة",
                 value: "$pendingCount طلب",
                 icon: Icons.hourglass_top_rounded,
@@ -348,26 +363,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ],
           ),
           
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           
-          // Client count
+          // Client count with smaller font
           NeumorphismCard(
+            borderRadius: 12,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(8),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(
                     Icons.person_outline,
                     color: TfcColors.outline,
-                    size: 20,
+                    size: 16,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Text(
                     "إجمالي العملاء: $totalClients",
                     style: const TextStyle(
                       color: TfcColors.outline,
-                      fontSize: 14,
+                      fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -380,20 +396,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // Build a Neumorphism KPI card
-  Widget _buildNeumorphicKpiCard({
+  // Build a Neumorphism KPI card with spatial style and smaller dimensions
+  Widget _buildNeumorphicKpiCardSpatial({
     required String title,
     required String value,
     required IconData icon,
     required Color color,
   }) {
     return NeumorphismCard(
+      borderRadius: 12,
       color: color,
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,19 +418,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Icon(icon, color: Colors.white70, size: 20),
-                const SizedBox(width: 8),
+                Icon(icon, color: Colors.white70, size: 16),
+                const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(5),
                   ),
                   child: Text(
                     title,
                     style: const TextStyle(
                       color: Colors.white70,
-                      fontSize: 10,
+                      fontSize: 8,
                       fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
@@ -422,12 +439,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               value,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 18,
+                fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -437,38 +454,52 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // Quick Actions Section
-  Widget _buildQuickActionsSection(
+  // Quick Actions Section with Spatial UI
+  Widget _buildQuickActionsSpatial(
     BuildContext context,
     dynamic permissions,
     bool isModern,
   ) {
     return NeumorphismCard(
+      borderRadius: 16,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              "إجراءات سريعة",
-              style: TextStyle(
-                color: TfcColors.primary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              children: [
+                Container(
+                  width: 2,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: isModern ? const Color(0xFFD4AF37) : TfcColors.primary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  "إجراءات سريعة",
+                  style: TextStyle(
+                    color: isModern ? const Color(0xFFD4AF37) : TfcColors.primary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildQuickActionButton(
+                _buildQuickActionButtonSpatial(
                   context,
                   label: "عميل جديد",
                   icon: Icons.person_add_rounded,
                   color: NeumorphismColors.darkSurface,
                   onTap: () {},
                 ),
-                _buildQuickActionButton(
+                _buildQuickActionButtonSpatial(
                   context,
                   label: "التوزيعات",
                   icon: Icons.account_tree_rounded,
@@ -477,18 +508,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildQuickActionButton(
+                _buildQuickActionButtonSpatial(
                   context,
                   label: "العمليات",
                   icon: Icons.settings_suggest_rounded,
                   color: const Color(0xFFF59E0B),
                   onTap: () {},
                 ),
-                _buildQuickActionButton(
+                _buildQuickActionButtonSpatial(
                   context,
                   label: "البنوك",
                   icon: Icons.account_balance_rounded,
@@ -503,8 +534,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // Build a quick action button with Neumorphism style
-  Widget _buildQuickActionButton({
+  // Build a quick action button with spatial style and smaller size
+  Widget _buildQuickActionButtonSpatial({
     required BuildContext context,
     required String label,
     required IconData icon,
@@ -512,10 +543,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     required VoidCallback onTap,
   }) {
     return NeumorphismButton(
+      borderRadius: 12,
       text: label,
       onPressed: onTap,
       color: color,
       textColor: Colors.white,
+      height: 36,
     );
   }
 
@@ -530,8 +563,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return value.toStringAsFixed(0);
   }
 
-  // Follow-ups Section
-  Widget _buildFollowUpsSection(
+  // Follow-ups Section with spatial style
+  Widget _buildFollowUpsSpatial(
     BuildContext context,
     List<ClientModel> visibleClients,
     AppThemeMode themeMode,
@@ -571,8 +604,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }).toList();
 
     return NeumorphismCard(
+      borderRadius: 16,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -580,21 +614,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               textDirection: TextDirection.rtl,
               children: [
                 Container(
-                  width: 3,
-                  height: 18,
+                  width: 2,
+                  height: 14,
                   decoration: BoxDecoration(
                     color: themeMode.isTheme4 ? const Color(0xFFE5B842) : (isModern ? const Color(0xFFD4AF37) : TfcColors.primary),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Text(
                   "المتابعات العاجلة (${pendingFollowUps.length} تتطلب إجراء اليوم/غداً)",
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             ...pendingFollowUps.map((item) {
               final log = item['log'] as InteractionLogModel;
               final client = item['client'] as ClientModel;
@@ -602,36 +640,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               final isOverdue = isPending && log.followUpDate != null && log.followUpDate!.isBefore(DateTime.now());
 
               return NeumorphismCard(
-                margin: const EdgeInsets.only(bottom: 8),
+                borderRadius: 12,
+                margin: const EdgeInsets.only(bottom: 6),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   child: Row(
                     textDirection: TextDirection.rtl,
                     children: [
-                      // Client name
+                      // Client name with smaller font
                       Expanded(
                         child: Text(
                           client.fullName,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
+                            fontSize: 10,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      // Status indicator
+                      // Status indicator with smaller dimensions
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: isPending
-                              ? (isOverdue ? Colors.redAccent.withValues(alpha: 0.15) : Colors.orangeAccent.withValues(alpha: 0.12))
-                              : const Color(0xFF10B981).withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(10),
+                              ? (isOverdue ? Colors.redAccent.withValues(alpha: 0.1) : Colors.orangeAccent.withValues(alpha: 0.08))
+                              : const Color(0xFF10B981).withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
-                          isPending ? (isOverdue ? "⚠ متأخرة" : "⏳ معلقة") : "✓ منجزة",
+                          isPending ? (isOverdue ? "⚠" : "⏳") : "✓",
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 8,
                             fontWeight: FontWeight.bold,
                             color: isPending ? (isOverdue ? Colors.redAccent : Colors.orangeAccent) : const Color(0xFF10B981),
                           ),
@@ -648,8 +688,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  // Status Distribution Section
-  Widget _buildStatusDistributionSection(
+  // Status Distribution Section with spatial style
+  Widget _buildStatusDistributionSpatial(
     BuildContext context,
     List<ClientModel> visibleClients,
     AppThemeMode themeMode,
@@ -678,8 +718,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     }
 
     return NeumorphismCard(
+      borderRadius: 16,
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -690,12 +731,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 const Row(
                   textDirection: TextDirection.rtl,
                   children: [
-                    Icon(Icons.pie_chart_outline, color: TfcColors.primary, size: 22),
-                    SizedBox(width: 8),
+                    Icon(Icons.pie_chart_outline, color: TfcColors.primary, size: 18),
+                    SizedBox(width: 6),
                     Text(
                       "توزيع حالات الطلبات الحالية",
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 14,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),
@@ -703,24 +744,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: TfcColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: TfcColors.primary.withValues(alpha: 0.3)),
+                    color: TfcColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: TfcColors.primary.withValues(alpha: 0.2)),
                   ),
                   child: Text(
                     "إجمالي الطلبات: ${visibleClients.length}",
                     style: const TextStyle(
                       color: TfcColors.primary,
                       fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                      fontSize: 10,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             ...statusMetas.keys.map((statusKey) {
               final meta = statusMetas[statusKey]!;
               final clients = statusClientsMap[statusKey] ?? [];
@@ -730,9 +771,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   : "0.0";
 
               return NeumorphismCard(
-                margin: const EdgeInsets.only(bottom: 12),
+                borderRadius: 12,
+                margin: const EdgeInsets.only(bottom: 8),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -744,19 +786,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           Row(
                             textDirection: TextDirection.rtl,
                             children: [
-                              Icon(meta['icon'] as IconData, color: meta['color'] as Color, size: 18),
-                              const SizedBox(width: 6),
+                              Icon(meta['icon'] as IconData, color: meta['color'] as Color, size: 14),
+                              const SizedBox(width: 4),
                               Text(
                                 meta['label'] as String,
                                 style: TextStyle(
                                   color: meta['color'] as Color,
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                                  fontSize: 11,
                                 ),
                               ),
                             ],
                           ),
-                          Icon(Icons.touch_app_outlined, color: (meta['color'] as Color).withValues(alpha: 0.5), size: 14),
+                          Icon(Icons.touch_app_outlined, color: (meta['color'] as Color).withValues(alpha: 0.4), size: 12),
                         ],
                       ),
                       Row(
@@ -770,30 +812,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               Text(
                                 "$count",
                                 style: TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: meta['color'] as Color,
                                 ),
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 3),
                               const Text(
                                 "طلب",
-                                style: TextStyle(fontSize: 10, color: Colors.white60),
+                                style: TextStyle(fontSize: 8, color: Colors.white60),
                               ),
                             ],
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                             decoration: BoxDecoration(
-                              color: (meta['color'] as Color).withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
+                              color: (meta['color'] as Color).withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               "%$percentage",
                               style: TextStyle(
                                 color: meta['color'] as Color,
                                 fontWeight: FontWeight.bold,
-                                fontSize: 11,
+                                fontSize: 9,
                               ),
                             ),
                           ),
@@ -817,39 +859,39 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     List<ClientModel> visibleClients,
     AppThemeMode themeMode,
   ) {
-    // This would be similar to the original wallet section but with neumorphism
     return NeumorphismCard(
+      borderRadius: 16,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
                 Container(
-                  width: 3,
-                  height: 18,
+                  width: 2,
+                  height: 14,
                   decoration: BoxDecoration(
                     color: NeumorphismColors.darkAccent,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 const Text(
                   "المحفظة المالية",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontSize: 14,
                     color: TfcColors.secondary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             // Placeholder for wallet info
             Text(
               "سيتم عرض تفاصيل المحفظة المالية هنا",
-              style: TextStyle(color: TfcColors.outline, fontSize: 14),
+              style: TextStyle(color: TfcColors.outline, fontSize: 10),
               textAlign: TextAlign.center,
             ),
           ],
@@ -959,7 +1001,6 @@ class _DashboardTargetPerformanceWidgetState extends ConsumerState<_DashboardTar
               achieved += op.approvedAmount!;
             }
           }
-        }
         achievedMap[emp.id] = achieved;
       }
 
